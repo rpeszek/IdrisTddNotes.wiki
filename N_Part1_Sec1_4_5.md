@@ -1,4 +1,6 @@
->_Markdown of literate Haskell program. Program source:_ [/src/Part1/Sec1_4_5.lhs](../blob/master/src/Part1/Sec1_4_5.lhs)
+>Markdown generated from:  
+>_Source idr program:_  [/src/Part1/Sec1_4_5.idr](../blob/master/src/Part1/Sec1_4_5.lhs)  
+>_Source lhs program:_ [/src/Part1/Sec1_4_5.lhs](../blob/master/src/Part1/Sec1_4_5.lhs)
 
 Simple Idris example from 1.4.5 vs Haskell
 ------------------------------------------
