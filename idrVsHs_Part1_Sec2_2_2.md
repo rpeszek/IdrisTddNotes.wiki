@@ -60,6 +60,9 @@ To do something similar, Haskell would need a value level representation of type
  string :: Proxy String 
  string = Proxy 
 
+ list :: Proxy a -> Proxy ([a])
+ list _ = Proxy
+
  numList :: Num a => Proxy ([a])
  numList = Proxy
 ```
