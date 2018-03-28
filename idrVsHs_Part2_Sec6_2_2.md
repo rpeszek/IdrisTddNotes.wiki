@@ -9,7 +9,8 @@ Type safe printf in Idris and Haskell.
 Idris code example
 ------------------  
 idris repl  
-![/image/Part2/Sec6_2_2.png](../blob/master/image/Part2/Sec6_2_2.png)
+
+<img src="https://github.com/rpeszek/IdrisTddNotes/blob/master/image/Part2/Sec6_2_2.png" width="550">
 
 ```Idris
 {- Copied straight from the book -}
