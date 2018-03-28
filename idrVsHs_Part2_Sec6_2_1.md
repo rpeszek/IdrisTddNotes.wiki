@@ -34,7 +34,7 @@ adder (S k) acc = \nextArg => adder k (nextArg + acc)
 ```
 
 
-idris repl 
+Idris repl: 
  
 <img src="https://github.com/rpeszek/IdrisTddNotes/blob/master/image/Part2/Sec6_2_1.png" width="350">
 
