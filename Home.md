@@ -3,4 +3,28 @@
 Notes from reading "Type Driven Development with Idris".  
 My test and example programs compiled to markdown.
 
+There is a small portion of Java developers who dream about working in Scala.  
+There is a sizable portion of Scala developers who dream about working in Haskell.  
+All Haskell programmers dream about working in Idris.  
+;)
+
 __WORK IN PROGRESS__
+
+These notes compare Idris code in the book against Haskell.
+My goal is to write Haskell code very closely mimicking Idris to see value added
+by dependent types.
+
+TOC
+---
+   * [idrVsHs_Part1_Sec1_4_5](idrVsHs_Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example
+   * [idrVsHs_Part1_Sec2_2_2](idrVsHs_Part1_Sec2_2_2) - `the` function vs Haskell vs Java
+   * [idrVsHs_Part2_Sec3_2_3](idrVsHs_Part2_Sec3_2_3) - code generation/synthesis for Vect map
+   * [idrVsHs_Part2_Sec4_2_2](idrVsHs_Part2_Sec4_2_2) - code generation/synthesis for Vect zip and append
+   * [idrVsHs_Part2_Sec5_3_3](idrVsHs_Part2_Sec5_3_3) - dependent pair as VectorUnknown in Haskell
+   * [idrVsHs_Part2_Sec6_1_1](idrVsHs_Part2_Sec6_1_1) - type level functions vs type synonyms and type families in Haskell
+   * [idrVsHs_Part2_Sec6_2_1](idrVsHs_Part2_Sec6_2_1) - multi-parameter adder example
+      - _I had to realign Nat from GHC.TypeLits using `(n - 1)` predecessor logic instead of
+        `(1 + n)` or `(n + 1)` for things to work.
+      - _type family solution did not work with GHC.TypeLits Nat but worked with 
+        redefined Nat (not literal)_
+   * [idrVsHs_Part2_Sec6_2_2](idrVsHs_Part2_Sec6_2_2) - typesafe printf 
