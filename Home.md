@@ -41,6 +41,11 @@ TOC
    * I failed to do meaningful job converting reverse Vector example form Section 8.2
    * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5) - plus commutes and vector append with reversed signature
    * [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) - Dec/DecEq
+   * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) type safe `elem` function
+
+TODOs:
+My goal so far was direct mapping attempts from Idris to Haskell, lots of this should be simpler
+using `singleton` library. 
 
 Some relevant references:
 https://personal.cis.strath.ac.uk/conor.mcbride/pub/hasochism.pdf  

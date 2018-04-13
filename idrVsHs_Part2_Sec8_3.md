@@ -108,5 +108,5 @@ ghci:
 *Part2.Sec8_3> exactLength (SS SZ) $ "t" :::  Nil
 Just ("t" ::: Nil)
 ```
-Mimicking of MyPair would be harder because I would need type level representation of
-constituent values.
+Providing DecEq instance of MyPair would be harder because I would need type level representation of
+constituent values.  Possible direction is to define `decEq` as type family as in [idrVsHs_Part2_Sec9_1].
