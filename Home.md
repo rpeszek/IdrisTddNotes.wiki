@@ -21,6 +21,12 @@ Idris is playing on its own turf so to speak.
 The other reason for the unfairness is __the risky assumption__ that I know how to
 code in Haskell. 
 
+__FYI about stack/ghc__
+To play with newer version of TypeLits and singletons I have upped ghc/stack to 
+lts-11.5 / 8.2.2.  This is known to be a problem for older version of stack. 
+If your stack come with ghc distribution, stack update may not work.
+I had to delete stack symbolic link in /usr/local/bin and reinstall it.
+
 TOC
 ---
    * [idrVsHs_Part1_Sec1_4_5](idrVsHs_Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example
