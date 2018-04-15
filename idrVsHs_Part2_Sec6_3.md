@@ -367,9 +367,6 @@ definition for `SetSchema`, potentially removing the need for a helper type but 
 deviate from Idris version I am trying to mimic.  
 
 ```Haskell
- {-| this is the existential type that could also be named SomeSchema.
-    It is the reification type.
- -}
  data AnySchema (sch :: Schema) where
             MkAnySchema :: SSchema asch -> AnySchema sch
 
