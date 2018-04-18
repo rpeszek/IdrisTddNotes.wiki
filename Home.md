@@ -42,7 +42,7 @@ TOC
         redefined Nat (not literal)_
       - I am slowly abandoning GHC.TypeLits [/src/Util/NonLitsNatAndVector](../blob/master/src/Util/NonLitsNatAndVector.hs)
    * [idrVsHs_Part2_Sec6_2_2](idrVsHs_Part2_Sec6_2_2) - typesafe printf
-   * [idrVsHs_Part2_Sec6_3](idrVsHs_Part2_Sec6_3) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr)
+   * [idrVsHs_Part2_Sec6_3](idrVsHs_Part2_Sec6_3) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr).  `singletons` version is very similar [/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs).
    * [idrVsHs_Part2_Sec8_1](idrVsHs_Part2_Sec8_1) - simple equality proofs
    * I failed to do meaningful job converting reverse Vector example form Section 8.2
    * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5) - plus commutes and vector append with reversed signature
