@@ -81,16 +81,9 @@ Compared to Haskell
  revSS :: (SNat ('S n) :~: SNat ('S m)) -> (SNat n :~: SNat m)
  revSS Refl = Refl
 
-```
-
-There is no impossible keyword in Haskell
-To avoid: The type signature for `zSIsNotSS` lacks an accompanying binding
-Empty pattern match is currently not accepted. This is a known issue 
-[#3927]
-
-```Haskell
+ {-! Empty case match -}
  zSIsNotSS :: SNat n -> (SNat 'Z :~: SNat ('S n)) -> Void
- -- zSIsNotSS = undefined
+ zSIsNotSS _ x = case x of { }
 
  instance DecEq SNat where
       decEq SZ SZ = Yes Refl
