@@ -45,7 +45,8 @@ TOC
    * [idrVsHs_Part2_Sec6_3](idrVsHs_Part2_Sec6_3) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr).  `singletons` version is very similar [/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs).
    * [idrVsHs_Part2_Sec8_1](idrVsHs_Part2_Sec8_1) - simple equality proofs
    * I failed to do meaningful job converting reverse Vector example form Section 8.2
-   * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5) - plus commutes and vector append with reversed signature
+   * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5) - `+` theorems and vector append with reversed signature
+   * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2) - vector `reverse` example 
    * [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) - Dec/DecEq
    * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) type safe `elem` function
 

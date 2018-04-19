@@ -43,7 +43,6 @@ Compared to Haskell
      TypeOperators
    , GADTs
    , DataKinds
-   , ScopedTypeVariables
    , AllowAmbiguousTypes
    , RankNTypes
  #-}
