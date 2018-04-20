@@ -55,4 +55,7 @@ My goal so far was direct mapping attempts from Idris to Haskell, lots of this s
 using `singleton` library. 
 
 Some relevant references:
-https://personal.cis.strath.ac.uk/conor.mcbride/pub/hasochism.pdf  
+https://personal.cis.strath.ac.uk/conor.mcbride/pub/hasochism.pdf   
+https://blog.jle.im/entry/introduction-to-singletons-1.html  
+https://blog.jle.im/entry/introduction-to-singletons-2.html  
+https://typesandkinds.wordpress.com/2012/12/01/decidable-propositional-equality-in-haskell/  
