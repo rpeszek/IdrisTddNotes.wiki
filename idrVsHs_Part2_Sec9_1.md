@@ -51,6 +51,7 @@ removeElem_auto value xs {prf} = removeElem value xs prf
 
 
 {-
+repl:
 *Part2/Sec9_1> removeElem 2 [1,2,3,4,5] (There Here)
 [1, 3, 4, 5] : Vect 4 Integer
 
@@ -58,6 +59,44 @@ removeElem_auto value xs {prf} = removeElem value xs prf
 [1, 3, 4, 5] : Vect 4 Integer
 -}
 
+data Test : (Vect 1 String) -> Type where
+   MkTest : Test (removeElem_auto "str" ["hello", "str"]) 
+
+data Test1 : (Vect 1 String) -> Type where
+   MkTest1 : Test1 (removeElem "str" ["hello", "str"] (There Here)) 
+
+{-
+Note: removeElem is resolved at compile time, same it true for Haskell
+repl: 
+*Part2/Sec9_1> :t MkTest
+MkTest : Test (removeElem_auto "str" ["hello", "str"])
+
+*Part2/Sec9_1> :t MkTest1
+MkTest1 : Test1 (removeElem "str" ["hello", "str"] (There Here))
+-}
+
+{-
+However: this does not compile :) but it does in Haskell :(
+data TestWrong : (Vect 1 String) -> Type where
+   MkTestWrong : TestWrong (removeElem "str1" ["hello", "str"] (There Here))  
+
+Compiler error:
+   |
+57 |    MkTestWrong : TestWrong (removeElem "str1" ["hello", "str"] (There Here))  
+   |                                                                 ~~~~~~~~~~
+When checking type of Part2.Sec9_1.MkTestWrong:
+When checking argument later to constructor Data.Vect.There:
+        Type mismatch between
+                Elem x (x :: xs) (Type of Here)
+        and
+                Elem "str1" ["str"] (Expected type)
+        
+        Specifically:
+                Type mismatch between
+                        "str1"
+                and
+                        "str"
+-}
 
 {- 
  Type safe version of elem function 
@@ -111,6 +150,7 @@ Compared to Haskell
  module Part2.Sec9_1 where
  import Util.NonLitsNatAndVector
  import qualified Util.SingVector as SingV
+ import Util.SingVector (type FromTL)
  import GHC.TypeLits
  import Data.Kind (Type)
  import Data.Void
@@ -130,7 +170,7 @@ Compared to Haskell
  threeInList = There (There Here)
 ```
 
-This will not compile
+This will not compile (good)
 ```
 twoInList :: Elem 2 (1 ': 2 ':3 ': '[])
 twoInList = Here
@@ -158,32 +198,154 @@ The same approach works for Vectors
  strInVect = VThere VHere
 ```
 
-and I can mimic Idris's removeElem using type families
-
-```Haskell
- type family RemoveElem (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
-   RemoveElem val (val '::: xs) VHere = xs
-   RemoveElem val (y '::: ys) (VThere later) = y '::: RemoveElem val ys later
-
- data Test (a :: Vect ('S 'Z) Symbol) where
-    Test :: Test (RemoveElem "str" ("hello" '::: "str" '::: 'Nil) strInVect)  
-```
-
-Use of TypeFamiles has limitations but this example came close!
-
-
-`isElem` example
-----------------
-
-For this example, I am switching to use of `singletons.  
-The `isElem` example uses empty match instead of `impossible` keyword
+and it works for my `singletons` implementation of Vector
 
 ```Haskell
  data SVElem (ax :: a) (vx :: SingV.Vect k a) where
          SVHere :: SVElem x (x 'SingV.::: xs)
          SVThere :: SVElem x xs -> SVElem x (y 'SingV.::: xs)
  deriving instance Show (SVElem a b)
+```
 
+`Uninhabited`
+-------------
+`Data.Void` defines function `absurd :: Void -> a` which mimics `void` in Idris.
+
+```Haskell
+ void :: Void -> a
+ void = absurd 
+
+ class Uninhabited t where
+   uninhabited :: t -> Void
+
+ {-| absurd' mimicking Idris -}
+ absurd' :: Uninhabited t => t -> Void 
+ absurd' = void . uninhabited
+```
+
+A type family version of this (which I need later)  
+_TODO this needs more thinking_
+
+```Haskell
+ type family VoidF :: Void -> a
+ type family UninhabitedF :: a -> Void
+```
+
+
+`removeElem` using `singletons`
+------------------------------
+This is very similar to Idris except `fwarn-incomplete-patterns` does not work so well.  
+_Note, even using `TypeInType`, I was not able to auto-generate singletons for `Vect n a` itself._   
+_I have implemented `SVect` by hand._  
+
+```Haskell
+ removeElem :: forall (n :: SingV.Nat) (val :: a) (xs :: SingV.Vect (SingV.S n) a) . SingKind a =>
+       SingV.SNat n -> Sing val ->  SingV.SVect xs -> SVElem val xs -> SingV.Vect n (Demote a)
+ removeElem _ val (_ `SingV.SCons` ys) SVHere = SingV.sVectToVect ys
+ removeElem (SingV.SS n1) val (y `SingV.SCons` ys) (SVThere later) = (fromSing y) SingV.::: (removeElem n1 val ys later)
+ {- While Idris knows that the following case is invalid, 
+  GHC picks is up as error: Pattern match(es) are non-exhaustive
+  attempt to implement it as `absurd' later` causes compilation errors
+ -}
+ removeElem SingV.SZ val (SingV.SCons _ SingV.SNil) (SVThere later) = undefined -- absurd' later
+
+ testRemoveElem = removeElem SingV.s0 SingV.s3 (SingV.SCons SingV.s3 SingV.SNil) SVHere
+```
+
+ghci:
+```
+*Part2.Sec9_1> testRemoveElem
+Nil
+```
+Nice!
+
+
+`removeElem` using type families
+------------------------------
+
+I had somewhat less luck mimicking Idris's `removeElem` using type families
+
+```Haskell
+ type family RemoveElem (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
+   RemoveElem val (val '::: xs) 'VHere = xs
+   RemoveElem val (y '::: ys) ('VThere later) = y '::: RemoveElem val ys later
+```
+
+```
+*Part2.Sec9_1> :kind! (RemoveElem "str" ("hello" '::: "str" '::: 'Nil) ('VThere 'VHere))
+(RemoveElem "str" ("hello" '::: "str" '::: 'Nil) ('VThere 'VHere)) :: Vect
+                                                                        ('S 'Z) Symbol
+= "hello" '::: 'Nil
+
+*Part2.Sec9_1> :kind! (RemoveElem "str1" ("hello" '::: "str" '::: 'Nil) ('VThere 'VHere))
+
+<interactive>:1:52: error:
+    • Expected kind ‘VElem "str1" ("hello" '::: ("str" '::: 'Nil))’,
+        but ‘'VThere 'VHere’ has kind ‘VElem
+                                         "str1" ("hello" '::: ("str1" '::: 'Nil))’
+    • In the third argument of ‘RemoveElem’, namely
+        ‘( 'VThere  'VHere)’
+      In the type ‘(RemoveElem "str1" ("hello"
+                                     ::: ("str" :::  'Nil)) ( 'VThere  'VHere))’
+```
+Good! 
+ 
+The following code is not very useful (similarly to Idris `RemoveElem` is not resolved)
+
+```Haskell
+ data Test (a :: Vect ('S 'Z) Symbol) where
+    Test :: Test (RemoveElem "str" ("hello" '::: "str" '::: 'Nil) strInVect) 
+```
+
+`Test` compiles (because size is reduced by type family, but there is no evidence of type family actually working.
+
+Unlike Idris, the following also compiles :( 
+
+```Haskell
+ data TestWrong (a :: Vect ('S 'Z) Symbol) where
+    TestWrong :: TestWrong (RemoveElem "str1" ("hello" '::: "str" '::: 'Nil) strInVect)  
+```
+
+TODO I need to study these limitations more.
+
+Interestingly `RemoveElem` also complies when I include the absurd case! 
+
+```Haskell
+ type family RemoveElem' (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
+   RemoveElem' val (val '::: xs) 'VHere = xs
+   RemoveElem' val (y '::: 'Nil) ('VThere later) = VoidF (UninhabitedF later)
+   RemoveElem' val (y '::: ys) ('VThere later) = y '::: RemoveElem' val ys later
+
+```
+
+I can type the not logical case to invoke the uninhabited case for `RemoveElem'`
+and the corresponding case is just not reduced for `RemoveElem`  
+ghci:
+```
+*Part2.Sec9_1> :kind! (RemoveElem' "na" ("str" '::: 'Nil) ('VThere _))
+(RemoveElem' "na" ("str" '::: 'Nil) ('VThere _)) :: Vect 'Z Symbol
+= VoidF (UninhabitedF _)
+
+*Part2.Sec9_1> :kind! (RemoveElem "na" ("str" '::: 'Nil) ('VThere _))
+(RemoveElem "na" ("str" '::: 'Nil) ('VThere _)) :: Vect 'Z Symbol
+= RemoveElem "na" ("str" '::: 'Nil) ('VThere _)
+```
+I cannot evaluate similar nonsense in Idris   
+idris repl 
+```
+*Part2/Sec9_1> removeElem_auto "na" ["str"]
+(input):1:1-28:When checking argument prf to function Part2.Sec9_1.removeElem_auto:
+        Can't find a value of type 
+                Elem "na" ["str"]
+```
+
+`isElem` example
+----------------
+
+For this example, I am again switching to using `singletons`.  
+The `isElem` example uses `EmptyCase` instead of the `impossible` Idris keyword
+
+```Haskell
  notInNil :: SVElem ax 'SingV.Nil -> Void
  notInNil x = case x of { }
 
@@ -193,8 +355,6 @@ The `isElem` example uses empty match instead of `impossible` keyword
  notInTail notThere notHere (SVThere later) = notThere later
 ```
 
-Note, even using `TypeInType`, I was not able to auto-generate singletons for `Vect n a` itself.
-But I implemented it by hand.  
 The following, unfortunately, does not seem to work (TODO)
 
 ```Haskell
@@ -215,7 +375,7 @@ ghc error:
    Could not deduce (DecEq Sing) arising from a use of ‘decEq’
       from the context: DecEq Sing  
 ```
-But narrowing the scope to just `Nat` vectors works
+But narrowing the scope to just `Nat` (from `Sing a` to `SNat n`) makes it work
 
 ```Haskell
  isElemNat :: SingV.SNat n -> SingV.SVect xs -> Dec (SVElem n xs)
@@ -227,4 +387,4 @@ But narrowing the scope to just `Nat` vectors works
            No notThere -> No (notInTail notThere notHere)
 ```
 
-and is the same way as Idris.
+and the code is the same as in Idris.
