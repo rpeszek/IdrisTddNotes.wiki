@@ -48,7 +48,9 @@ TOC
    * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5) - `+` theorems and vector append with reversed signature
    * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2) - vector `reverse` example 
    * [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) - Dec/DecEq using `Nat` and `MyPair`, `exactLength` example
-   * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) type safe `elem` functions
+   * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) - type safe `elem` functions
+   * [idrVsHs_Part2_Sec9_2](idrVsHs_Part2_Sec9_2) - hangman game 
+   * [idrVsHs_Part2_Sec10_1](idrVsHs_Part2_Sec10_1) - `ListLast`, `SplitList` view, `reverse`, `mergeSort` examples
 
 TODOs:
 My goal so far was direct mapping attempts from Idris to Haskell, lots of this should be simpler
