@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec3_2_3.idr](../blob/master/src/Part2/Sec3_2_3.lhs)  
+>_Source idr program:_  [/src/Part2/Sec3_2_3.idr](../blob/master/src/Part2/Sec3_2_3.idr)  
 >_Source lhs program:_ [/src/Part2/Sec3_2_3.lhs](../blob/master/src/Part2/Sec3_2_3.lhs)
 
 Section 3.2.3. Idris code synthesis example vs Haskell
@@ -13,7 +13,7 @@ import Data.Vect
 
 {-
 implementation code generated 100% by idris
-steps:
+steps (based on Atom key bindings):
  * Add def with cursor on mapV (Ctr-Alt-a)
  * Case split xs (Ctr-Alt-c)
  * Search (Crl-Alt-s) for both holes
@@ -62,29 +62,29 @@ __Automatic derivation DeriveFunctor, etc.__
 Surprisingly this ability goes beyond ADTs and Haskell can derive functor on simple GADTs like `Vect`:
 
 ```Haskell
- {-# LANGUAGE DeriveFunctor
-    , StandaloneDeriving
-    , GADTs
-    , KindSignatures
-    , DataKinds
-    , TypeOperators 
-    , ScopedTypeVariables
- #-}
- module Part2.Sec3_2_3 where
- import GHC.TypeLits
- 
- {- Note: using predecessor (n - 1) instead of (1 + n) seems, in some cases, 
- to work better see Part2.Sec6_2_1 -}
- data Vect (n::Nat) a where
-   Nil :: Vect 0 a
-   (:::) :: a -> Vect n a -> Vect (1 + n) a
- infixr 5 :::
- 
- testV :: Vect 3 Int
- testV = 1 ::: 2 ::: 3 ::: Nil
-                                 
- deriving instance Functor (Vect n)
- deriving instance Show a => Show (Vect n a) 
+{-# LANGUAGE DeriveFunctor
+   , StandaloneDeriving
+   , GADTs
+   , KindSignatures
+   , DataKinds
+   , TypeOperators 
+   , ScopedTypeVariables
+#-}
+module Part2.Sec3_2_3 where
+import GHC.TypeLits
+
+{- Note: using predecessor (n - 1) instead of (1 + n) seems, in some cases, 
+to work better see Part2.Sec6_2_1 -}
+data Vect (n::Nat) a where
+  Nil :: Vect 0 a
+  (:::) :: a -> Vect n a -> Vect (1 + n) a
+infixr 5 :::
+
+testV :: Vect 3 Int
+testV = 1 ::: 2 ::: 3 ::: Nil
+                                
+deriving instance Functor (Vect n)
+deriving instance Show a => Show (Vect n a) 
 ```
 
 ghci:
@@ -98,7 +98,7 @@ ghci:
 and, obviously, I can just do
 
 ```Haskell
- data MyList a = Empty | Cons a (MyList a) deriving Functor
+data MyList a = Empty | Cons a (MyList a) deriving Functor
 ```
 
 __Vs Hole Driven Development__  
@@ -107,7 +107,7 @@ GHC 8.0.2 appears to provide much less info about DataKinds lifted types like Na
 If I type
 ```
 mapV :: forall a b n. (a -> b) -> Vect n a -> Vect n b
-mapV f Nil = Nil
+mapV f Nil = _
 ```
 I get 
 ```
@@ -149,8 +149,8 @@ mapV f (x ::: xs) = xs
 
 Program synthesis. Some Relevant links.
 --------------------------------------
-Simple code generation for ADTs 
-(Milewiski, CTFP)[https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/]
+Simple code generation for ADTs  
+(Milewiski, CTFP)[https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/]  
 (Ch.8 Functoriality)[https://bartoszmilewski.com/2015/02/03/functoriality/].
 
 More sophisticated synthesis approaches for code generation based on types (for future investigation) 

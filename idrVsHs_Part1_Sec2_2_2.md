@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part1/Sec2_2_2.idr](../blob/master/src/Part1/Sec2_2_2.lhs)  
+>_Source idr program:_  [/src/Part1/Sec2_2_2.idr](../blob/master/src/Part1/Sec2_2_2.idr)  
 >_Source lhs program:_ [/src/Part1/Sec2_2_2.lhs](../blob/master/src/Part1/Sec2_2_2.lhs)
 
 Section 2.2.2. Idris `the` function vs Haskell vs Groovy
@@ -45,26 +45,26 @@ Compared to Haskell
 To do something similar, Haskell would need a value level representation of types. 
 
 ```Haskell
- module Part1.Sec2_2_2 where
- import Data.Proxy
+module Part1.Sec2_2_2 where
+import Data.Proxy
 
- the :: Proxy a -> a -> a
- the _ x = x
+the :: Proxy a -> a -> a
+the _ x = x
 
- double :: Proxy Double 
- double = Proxy 
+double :: Proxy Double 
+double = Proxy 
 
- int :: Proxy Int 
- int = Proxy 
+int :: Proxy Int 
+int = Proxy 
 
- string :: Proxy String 
- string = Proxy 
+string :: Proxy String 
+string = Proxy 
 
- list :: Proxy a -> Proxy ([a])
- list _ = Proxy
+list :: Proxy a -> Proxy ([a])
+list _ = Proxy
 
- numList :: Num a => Proxy ([a])
- numList = Proxy
+numList :: Num a => Proxy ([a])
+numList = Proxy
 ```
 
 ghci:

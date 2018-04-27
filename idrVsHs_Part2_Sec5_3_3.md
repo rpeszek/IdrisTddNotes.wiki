@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec5_3_3.idr](../blob/master/src/Part2/Sec5_3_3.lhs)  
+>_Source idr program:_  [/src/Part2/Sec5_3_3.idr](../blob/master/src/Part2/Sec5_3_3.idr)  
 >_Source lhs program:_ [/src/Part2/Sec5_3_3.lhs](../blob/master/src/Part2/Sec5_3_3.lhs)
 
 Section 5.3.3. Dependent Pair vs Haskell
@@ -35,46 +35,46 @@ This follows the idea from 5.3.2 and naming convention from the book so instead 
 `SomeVect` I have `VectUnknown`
 
 ```Haskell
- {-# LANGUAGE DeriveFunctor
-    , StandaloneDeriving
-    , GADTs
-    , KindSignatures
-    , DataKinds
-    , TypeOperators 
-    , ScopedTypeVariables
-    , RankNTypes
- #-}
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# LANGUAGE DeriveFunctor
+   , StandaloneDeriving
+   , GADTs
+   , KindSignatures
+   , DataKinds
+   , TypeOperators 
+   , ScopedTypeVariables
+   , RankNTypes
+#-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec5_3_3 where
- import GHC.TypeLits
- import Part2.Sec3_2_3 (Vect(..))
- import Data.Proxy
+module Part2.Sec5_3_3 where
+import GHC.TypeLits
+import Part2.Sec3_2_3 (Vect(..))
+import Data.Proxy
 
- {-| 
-  Provides link between Nat types and values. Often called Natty.
-  SNat allows to lift from value n to type n. And provides run time reflexion.
-  Note: using predecessor (n - 1) instead of (1 + n) seems, in some cases, 
-  to work better see Part2.Sec6_2_1 
- -}
- data SNat (n :: Nat) where
-  SZ :: SNat 0
-  SS :: SNat n -> SNat (1 + n)
+{-| 
+ Provides link between Nat types and values. Often called Natty.
+ SNat allows to lift from value n to type n. And provides run time reflexion.
+ Note: using predecessor (n - 1) instead of (1 + n) seems, in some cases, 
+ to work better see Part2.Sec6_2_1 
+-}
+data SNat (n :: Nat) where
+ SZ :: SNat 0
+ SS :: SNat n -> SNat (1 + n)
 
- deriving instance Show (SNat n) 
+deriving instance Show (SNat n) 
 
- {-| In Haskell, this would be typically called SomeVect -}
- data VectUnknown a where 
-    MkVect :: SNat n -> Vect n a -> VectUnknown a 
-  
- deriving instance Show a => Show (VectUnknown a) 
+{-| In Haskell, this would be typically called SomeVect -}
+data VectUnknown a where 
+   MkVect :: SNat n -> Vect n a -> VectUnknown a 
+ 
+deriving instance Show a => Show (VectUnknown a) 
 
- listToVect :: [a] -> VectUnknown a
- listToVect [] = MkVect SZ Nil
- listToVect (x : xs) = 
-              let forXs = listToVect xs
-              in case forXs of
-              MkVect nx forXsV -> MkVect (SS nx) (x ::: forXsV) 
+listToVect :: [a] -> VectUnknown a
+listToVect [] = MkVect SZ Nil
+listToVect (x : xs) = 
+             let forXs = listToVect xs
+             in case forXs of
+             MkVect nx forXsV -> MkVect (SS nx) (x ::: forXsV) 
 ```
 
 ghci:
@@ -83,20 +83,20 @@ ghci:
 MkVect (SS (SS (SS SZ))) (1 ::: (2 ::: (3 ::: Nil)))
 *Part2.Sec5_3_3> 
 ```
-There is also a CPS approach (singletons) (uses RankNTypes).  
+There is also a CPS approach, `singletons` library uses it, (it uses `RankNTypes`).  
 GHC.TypeLits are not the easiest to use here.  See `withNat`, `withSomeNat`,
 `withSomeVect` in 
 [/src/Util/NonLitsNatAndVector.hs](../blob/master/src/Util/NonLitsNatAndVector.hs)  
-But approaches should be equivalent
+These approaches are equivalent to:
 
 ```Haskell
- withVectUnknown :: VectUnknown a -> (forall n . SNat n -> Vect n a -> r) -> r
- withVectUnknown (MkVect n v) f = f n v
+withVectUnknown :: VectUnknown a -> (forall n . SNat n -> Vect n a -> r) -> r
+withVectUnknown (MkVect n v) f = f n v
 
- withListAsVect :: [a] -> (forall n . SNat n -> Vect n a -> r) -> r 
- withListAsVect list f = withVectUnknown (listToVect list) f
+withListAsVect :: [a] -> (forall n . SNat n -> Vect n a -> r) -> r 
+withListAsVect list f = withVectUnknown (listToVect list) f
 
- test = withListAsVect [1,2,3] $ \n vect -> show vect
+test = withListAsVect [1,2,3] $ \n vect -> show vect
 ```
 
 ghci:

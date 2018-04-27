@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec9_1.idr](../blob/master/src/Part2/Sec9_1.lhs)  
+>_Source idr program:_  [/src/Part2/Sec9_1.idr](../blob/master/src/Part2/Sec9_1.idr)  
 >_Source lhs program:_ [/src/Part2/Sec9_1.lhs](../blob/master/src/Part2/Sec9_1.lhs)
 
 Section 9.1 Type safe element of Vector vs Haskell
@@ -67,7 +67,7 @@ data Test1 : (Vect 1 String) -> Type where
    MkTest1 : Test1 (removeElem "str" ["hello", "str"] (There Here)) 
 
 {-
-Note: removeElem is resolved at compile time, same it true for Haskell
+Note: removeElem seems to be not resolved/reduced at compile time, same it true for Haskell
 repl: 
 *Part2/Sec9_1> :t MkTest
 MkTest : Test (removeElem_auto "str" ["hello", "str"])
@@ -132,50 +132,50 @@ Compared to Haskell
 I am using only `Util.SingVector` moving forward. 
 
 ```Haskell
- {-# LANGUAGE 
-     TypeOperators
-   , GADTs
-   , TypeFamilies
-   , DataKinds
-   , PolyKinds
-   , ScopedTypeVariables
-   , StandaloneDeriving
-   , KindSignatures
-   , TypeInType
-   , AllowAmbiguousTypes
-   , EmptyCase
-   , UndecidableInstances 
-   , FlexibleContexts
- #-}
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# LANGUAGE 
+    TypeOperators
+  , GADTs
+  , TypeFamilies
+  , DataKinds
+  , PolyKinds
+  , ScopedTypeVariables
+  , StandaloneDeriving
+  , KindSignatures
+  , TypeInType
+  , AllowAmbiguousTypes
+  , EmptyCase
+  , UndecidableInstances 
+  , FlexibleContexts
+#-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec9_1 where
- import Util.SingVector (Nat(..), Vect(..), SVect(..), type SNat, type Sing(..), SomeKnownSizeVect(..))
- import Util.SingVector (someKnownSizeVectToVect, sVectToVect, s0, s1, s2, s3)
- import qualified Util.SingVector as V2
- import Util.SingVector (type FromTL)
- import GHC.TypeLits hiding (Nat)
- import Data.Kind (Type)
- import Data.Void
- import Data.Type.Equality
- import Data.Singletons
- import Part2.Sec8_3 
+module Part2.Sec9_1 where
+import Util.SingVector (Nat(..), Vect(..), SVect(..), type SNat, type Sing(..), SomeKnownSizeVect(..))
+import Util.SingVector (someKnownSizeVectToVect, sVectToVect, s0, s1, s2, s3)
+import qualified Util.SingVector as V2
+import Util.SingVector (type FromTL)
+import GHC.TypeLits hiding (Nat)
+import Data.Kind (Type)
+import Data.Void
+import Data.Type.Equality
+import Data.Singletons
+import Part2.Sec8_3 
 ```
 
 List `Elem`
 ----------
 
 ```Haskell
- data Elem (ax :: a) (bx :: [a]) where
-         Here :: Elem x (x ': xs)
-         There :: Elem x xs -> Elem x (y ': xs)
- deriving instance Show (Elem a b)
+data Elem (ax :: a) (bx :: [a]) where
+        Here :: Elem x (x ': xs)
+        There :: Elem x xs -> Elem x (y ': xs)
+deriving instance Show (Elem a b)
 
- oneInList :: Elem 1 (1 ': 2 ':3 ': '[])
- oneInList = Here
+oneInList :: Elem 1 (1 ': 2 ':3 ': '[])
+oneInList = Here
 
- threeInList :: Elem 3 '[1,2,3]
- threeInList = There (There Here)
+threeInList :: Elem 3 '[1,2,3]
+threeInList = There (There Here)
 ```
 
 This will not compile (good)
@@ -197,40 +197,41 @@ Vect `Elem`
 The same approach works for Vectors
 
 ```Haskell
- data VElem (ax :: a) (vx :: Vect k a) where
-         VHere :: VElem x (x '::: xs)
-         VThere :: VElem x xs -> VElem x (y '::: xs)
- deriving instance Show (VElem a b)
+data VElem (ax :: a) (vx :: Vect k a) where
+        VHere :: VElem x (x '::: xs)
+        VThere :: VElem x xs -> VElem x (y '::: xs)
+deriving instance Show (VElem a b)
 
- twoInVect :: VElem 2 (1 '::: 2 '::: 3 '::: 'Nil)
- twoInVect = VThere VHere
+twoInVect :: VElem 2 (1 '::: 2 '::: 3 '::: 'Nil)
+twoInVect = VThere VHere
 
- strInVect :: VElem "str" ("hello" '::: "str" '::: 'Nil)
- strInVect = VThere VHere
+strInVect :: VElem "str" ("hello" '::: "str" '::: 'Nil)
+strInVect = VThere VHere
 ```
 
 `Uninhabited`
 -------------
 `Data.Void` defines function `absurd :: Void -> a` which mimics `void` in Idris.
+This shuffles things around to mimic Idris.
 
 ```Haskell
- void :: Void -> a
- void = absurd 
+void :: Void -> a
+void = absurd 
 
- class Uninhabited t where
-   uninhabited :: t -> Void
+class Uninhabited t where
+  uninhabited :: t -> Void
 
- {-| absurd' mimicking Idris -}
- absurd' :: Uninhabited t => t -> Void 
- absurd' = void . uninhabited
+{-| absurd' mimicking Idris -}
+absurd' :: Uninhabited t => t -> Void 
+absurd' = void . uninhabited
 ```
 
 A type family version of this (which I need later)  
 _TODO this needs more thinking_
 
 ```Haskell
- type family VoidF :: Void -> a
- type family UninhabitedF :: a -> Void
+type family VoidF :: Void -> a
+type family UninhabitedF :: a -> Void
 ```
 
 
@@ -241,36 +242,36 @@ _Note, even using `TypeInType`, I was not able to auto-generate singletons for `
 _I have implemented `SVect` by hand._  
 
 ```Haskell
- removeElemDem :: forall (n :: Nat) (val :: a) (xs :: Vect (S n) a) . SingKind a =>
-       SNat n -> Sing val ->  SVect xs -> VElem val xs -> Vect n (Demote a)
- removeElemDem _ val (_ `SCons` ys) VHere = sVectToVect ys
- removeElemDem (SS n1) val (y `SCons` ys) (VThere later) = (fromSing y) ::: (removeElemDem n1 val ys later)
- {- While Idris knows that the following case is invalid, 
-  GHC picks is up as error: Pattern match(es) are non-exhaustive
-  attempt to implement it as `absurd' later` causes compilation errors
- -}
- removeElemDem SZ val (SCons _ SNil) (VThere later) = undefined -- absurd' later
+removeElemDem :: forall (n :: Nat) (val :: a) (xs :: Vect (S n) a) . SingKind a =>
+      SNat n -> Sing val ->  SVect xs -> VElem val xs -> Vect n (Demote a)
+removeElemDem _ val (_ `SCons` ys) VHere = sVectToVect ys
+removeElemDem (SS n1) val (y `SCons` ys) (VThere later) = (fromSing y) ::: (removeElemDem n1 val ys later)
+{- While Idris knows that the following case is invalid, 
+ GHC picks is up as error: Pattern match(es) are non-exhaustive
+ attempt to implement it as `absurd' later` causes compilation errors
+-}
+removeElemDem SZ val (SCons _ SNil) (VThere later) = undefined -- absurd' later
 
- testRemoveElemDem = removeElemDem s0 s3 (SCons s3 SNil) VHere
+testRemoveElemDem = removeElemDem s0 s3 (SCons s3 SNil) VHere
 ```
 
-This version does not `Demote a` and is better and is close to Idris:
+This version does not `Demote a` and is better and is closer to Idris:
 
 ```Haskell
- removeElem :: forall (n :: Nat) (val :: a) (xs :: Vect (S n) a) . SingKind a =>
-       SNat (S n) -> Sing val ->  SVect xs -> VElem val xs -> SomeKnownSizeVect n a
- removeElem (SS n) val (_ `SCons` ys) VHere = MkSomeKnownSizeVect n ys
- removeElem (SS (SS n)) val (y `SCons` ys) (VThere later) =
-       let res = removeElem (SS n) val ys later
-       in case res of 
-           MkSomeKnownSizeVect _ rys -> MkSomeKnownSizeVect (SS n) $ SCons y rys
- {- The absurd case remains, GHC does not know that we are dealing with one element list,
-   for example replacing `SCons _ _` with `SCons _ SNil` would cause Pattern match(es) are non-exhaustive
-   error
- -}
- removeElem (SS SZ) val (SCons _ _) (VThere _) = undefined -- absurd' later
+removeElem :: forall (n :: Nat) (val :: a) (xs :: Vect (S n) a) . SingKind a =>
+      SNat (S n) -> Sing val ->  SVect xs -> VElem val xs -> SomeKnownSizeVect n a
+removeElem (SS n) val (_ `SCons` ys) VHere = MkSomeKnownSizeVect n ys
+removeElem (SS (SS n)) val (y `SCons` ys) (VThere later) =
+      let res = removeElem (SS n) val ys later
+      in case res of 
+          MkSomeKnownSizeVect _ rys -> MkSomeKnownSizeVect (SS n) $ SCons y rys
+{- The absurd case remains, GHC does not know that we are dealing with one element list,
+  for example replacing `SCons _ _` with `SCons _ SNil` would cause Pattern match(es) are non-exhaustive
+  error
+-}
+removeElem (SS SZ) val (SCons _ _) (VThere _) = undefined -- absurd' later
 
- testRemoveElem = removeElem s1 s3 (SCons s3 SNil) VHere
+testRemoveElem = removeElem s1 s3 (SCons s3 SNil) VHere
 ```
 
 ghci:
@@ -289,9 +290,9 @@ Nice!
 I had somewhat less luck mimicking Idris's `removeElem` using type families
 
 ```Haskell
- type family RemoveElem (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
-   RemoveElem val (val '::: xs) 'VHere = xs
-   RemoveElem val (y '::: ys) ('VThere later) = y '::: RemoveElem val ys later
+type family RemoveElem (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
+  RemoveElem val (val '::: xs) 'VHere = xs
+  RemoveElem val (y '::: ys) ('VThere later) = y '::: RemoveElem val ys later
 ```
 
 ```
@@ -316,8 +317,8 @@ Good!
 The following code is not very useful (similarly to Idris `RemoveElem` is not resolved)
 
 ```Haskell
- data Test (a :: Vect ('S 'Z) Symbol) where
-    Test :: Test (RemoveElem "str" ("hello" '::: "str" '::: 'Nil) strInVect) 
+data Test (a :: Vect ('S 'Z) Symbol) where
+   Test :: Test (RemoveElem "str" ("hello" '::: "str" '::: 'Nil) strInVect) 
 ```
 
 `Test` compiles (because size is reduced by type family, but there is no evidence of type family actually working.
@@ -325,8 +326,8 @@ The following code is not very useful (similarly to Idris `RemoveElem` is not re
 Unlike Idris, the following also compiles :( 
 
 ```Haskell
- data TestWrong (a :: Vect ('S 'Z) Symbol) where
-    TestWrong :: TestWrong (RemoveElem "str1" ("hello" '::: "str" '::: 'Nil) strInVect)  
+data TestWrong (a :: Vect ('S 'Z) Symbol) where
+   TestWrong :: TestWrong (RemoveElem "str1" ("hello" '::: "str" '::: 'Nil) strInVect)  
 ```
 
 TODO I need to study these limitations more.
@@ -334,10 +335,10 @@ TODO I need to study these limitations more.
 Interestingly `RemoveElem` also complies when I include the absurd case! 
 
 ```Haskell
- type family RemoveElem' (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
-   RemoveElem' val (val '::: xs) 'VHere = xs
-   RemoveElem' val (y '::: 'Nil) ('VThere later) = VoidF (UninhabitedF later)
-   RemoveElem' val (y '::: ys) ('VThere later) = y '::: RemoveElem' val ys later
+type family RemoveElem' (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
+  RemoveElem' val (val '::: xs) 'VHere = xs
+  RemoveElem' val (y '::: 'Nil) ('VThere later) = VoidF (UninhabitedF later)
+  RemoveElem' val (y '::: ys) ('VThere later) = y '::: RemoveElem' val ys later
 
 ```
 
@@ -365,25 +366,24 @@ idris repl
 `isElem` example
 ----------------
 
-For this example, I am again switching to using `singletons`.  
-The `isElem` example uses `EmptyCase` instead of the `impossible` Idris keyword
+The `notInNil` uses `EmptyCase` instead of the `impossible` Idris keyword
 
 ```Haskell
- notInNil :: VElem ax 'Nil -> Void
- notInNil x = case x of { }
+notInNil :: VElem ax 'Nil -> Void
+notInNil x = case x of { }
 
- notInTail ::  (VElem ax xs -> Void) ->
-                    ((Sing ax :~: Sing x) -> Void) -> VElem ax (x '::: xs) -> Void
- notInTail notThere notHere VHere = notHere Refl
- notInTail notThere notHere (VThere later) = notThere later
+notInTail ::  (VElem ax xs -> Void) ->
+                   ((Sing ax :~: Sing x) -> Void) -> VElem ax (x '::: xs) -> Void
+notInTail notThere notHere VHere = notHere Refl
+notInTail notThere notHere (VThere later) = notThere later
 ```
 
 The following, unfortunately, does not seem to work (TODO)
 
 ```Haskell
- isElem :: DecEq (Sing :: a -> Type) => Sing a -> SVect xs -> Dec (VElem a xs)
- isElem val SNil = No notInNil
- isElem val (SCons x xs) = undefined
+isElem :: DecEq (Sing :: a -> Type) => Sing a -> SVect xs -> Dec (VElem a xs)
+isElem val SNil = No notInNil
+isElem val (SCons x xs) = undefined
 ```
 
 use of `case decEq val x` or even `case decEq val val` on the RHS of the second case split
@@ -401,13 +401,13 @@ ghc error:
 But narrowing the scope to just `Nat` (from `Sing a` to `SNat n`) makes it work
 
 ```Haskell
- isElemNat :: SNat n -> SVect xs -> Dec (VElem n xs)
- isElemNat val SNil = No notInNil
- isElemNat val (SCons x xs) = case decEq val x of
-        Yes Refl -> Yes VHere
-        No notHere -> case isElemNat val xs of
-           Yes prf -> Yes (VThere prf)
-           No notThere -> No (notInTail notThere notHere)
+isElemNat :: SNat n -> SVect xs -> Dec (VElem n xs)
+isElemNat val SNil = No notInNil
+isElemNat val (SCons x xs) = case decEq val x of
+       Yes Refl -> Yes VHere
+       No notHere -> case isElemNat val xs of
+          Yes prf -> Yes (VThere prf)
+          No notThere -> No (notInTail notThere notHere)
 ```
 
 ghci:
@@ -420,13 +420,14 @@ and the code is the same as in Idris.
 I can also fix this using `DecEqSing`, which is probably closer to how I should code dependent types in Haskell 
 
 ```Haskell
- isElemSing :: DecEqSing k => forall n (a :: k) (xs :: Vect n k) . Sing a -> SVect xs -> Dec (VElem a xs)
- isElemSing val SNil = No notInNil
- isElemSing val (SCons x xs) = case decEqSing val x of
-        Yes Refl -> Yes VHere
-        No notHere -> case isElemSing val xs of
-           Yes prf -> Yes (VThere prf)
-           No notThere -> No (notInTail notThere notHere)
+isElemSing :: DecEqSing k => forall n (a :: k) (xs :: Vect n k) . 
+                Sing a -> SVect xs -> Dec (VElem a xs)
+isElemSing val SNil = No notInNil
+isElemSing val (SCons x xs) = case decEqSing val x of
+       Yes Refl -> Yes VHere
+       No notHere -> case isElemSing val xs of
+          Yes prf -> Yes (VThere prf)
+          No notThere -> No (notInTail notThere notHere)
 ```
 
 ghci:

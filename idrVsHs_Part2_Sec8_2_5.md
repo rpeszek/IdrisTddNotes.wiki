@@ -1,15 +1,13 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec8_2_5.idr](../blob/master/src/Part2/Sec8_2_5.lhs)  
+>_Source idr program:_  [/src/Part2/Sec8_2_5.idr](../blob/master/src/Part2/Sec8_2_5.idr)  
 >_Source lhs program:_ [/src/Part2/Sec8_2_5.lhs](../blob/master/src/Part2/Sec8_2_5.lhs)
 
 Section 8.2.5 Nat `+` theorems in Vect append vs Haskell
-======================================================
+========================================================
+
 Both Idris and Haskell know that `2+3 = 3+2` because both sides evaluate to `5`.
 But `n + m = m + n` is another story, this creates all these annoying compiler errors
 like "Couldn't match type ‘1 + n’ with ‘n + 1’". 
-
-This note focuses on a simple example of vector append. A more complex example of
-`reverse : Vect n elem -> Vect n elem` will be handled separately and is a TODO.
 
 Idris code example
 ------------------  
@@ -39,74 +37,89 @@ Compared to Haskell
 -------------------
 
 ```Haskell
- {-# LANGUAGE 
-     TypeOperators
-   , GADTs
-   , DataKinds
-   , AllowAmbiguousTypes
-   , RankNTypes
- #-}
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# LANGUAGE 
+    TypeOperators
+  , GADTs
+  , DataKinds
+  , AllowAmbiguousTypes
+  , RankNTypes
+#-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec8_2_5 where
- import Util.NonLitsNatAndVector (Vect(..), Nat(..), SNat(..), type (+), SNatI, sNat)
- import Data.Type.Equality ((:~:)(Refl))
- import Part2.Sec8_1 (cong)
+module Part2.Sec8_2_5 where
+import Util.NonLitsNatAndVector (Vect(..), Nat(..), SNat(..), type (+), SNatI, sNat)
+import Data.Type.Equality ((:~:)(Refl), sym)
+import Part2.Sec8_1 (cong)
 
- myAppend :: forall n m a. Vect n a -> Vect m a -> Vect (n + m) a
- myAppend Nil v2 = v2
- myAppend (x ::: xs) v2 = x ::: (myAppend xs v2)
+myAppend :: forall n m a. Vect n a -> Vect m a -> Vect (n + m) a
+myAppend Nil v2 = v2
+myAppend (x ::: xs) v2 = x ::: (myAppend xs v2)
 ```
 
 I can do that easily enough:
 
 ```Haskell
- myAppend2 :: forall n m a. (n + m) ~ (m + n) => Vect n a -> Vect m a -> Vect (m + n) a
- myAppend2 = myAppend
+myAppend2 :: forall n m a. (n + m) ~ (m + n) => Vect n a -> Vect m a -> Vect (m + n) a
+myAppend2 = myAppend
 ```
 
 or
 
 ```Haskell
- myAppend2Cheat :: Vect n a -> Vect m a -> Vect (m + n) a
- myAppend2Cheat = flip myAppend
+myAppend2Cheat :: Vect n a -> Vect m a -> Vect (m + n) a
+myAppend2Cheat = flip myAppend
 ```
 
-but, defining myAppend2 recursively on its own is hard because type equality assumptions involve 
+There is also a way to do use `:~:` instead of `~`. This approach relies on
+some proofs that will be implemented later in this note
+
+```Haskell
+myAppend2' :: SNat n -> SNat m -> Vect n a -> Vect m a -> Vect (m + n) a
+myAppend2' n m = case plusCommutative n m of Refl -> myAppend 
+myAppend2'' :: (SNatI n, SNatI m) => Vect n a -> Vect m a -> Vect (m + n) a
+myAppend2'' = myAppend2' sNat sNat 
+
+-- note: plusZeroRightNeutral, plusSuccRightSucc are reversed compared to Idris
+plusCommutative :: SNat left -> SNat right -> ((left + right) :~: (right + left))
+plusCommutative SZ right = plusZeroRightNeutral right
+plusCommutative (SS k) right = case plusCommutative k right of Refl -> sym (plusSuccRightSucc right k)
+```
+
+Defining myAppend2 recursively on its own is hard because type equality assumptions involve 
 numbers other than `n` and `m` (`n` and `m` are hardwired in the type signature). 
 
 Following the above Idris example works (with some trepidation and the need for redundant parameters):
 
 ```Haskell
- myAppend3 :: (forall mx a. SNat mx -> 'Z + mx :~: mx + 'Z) -> 
-              (forall left right a. SNat left -> SNat right -> (left + 'S right) :~: 'S (left + right)) -> 
-                 SNat n -> SNat m -> Vect n a -> Vect m a -> Vect (m + n) a
- myAppend3 prf0 _ _ m Nil v2 = case prf0 m of 
-        Refl -> v2
- myAppend3 prf0 prf1 (SS n) m (x ::: xs) v2 = let res = myAppend3 prf0 prf1 n m xs v2 
-     in case prf1 m n of
-        Refl -> x ::: res
+myAppend3 :: (forall mx a. SNat mx -> 'Z + mx :~: mx + 'Z) -> 
+             (forall left right a. SNat left -> SNat right -> (left + 'S right) :~: 'S (left + right)) -> 
+                SNat n -> SNat m -> Vect n a -> Vect m a -> Vect (m + n) a
+myAppend3 prf0 _ _ m Nil v2 = case prf0 m of 
+       Refl -> v2
+myAppend3 prf0 prf1 (SS n) m (x ::: xs) v2 = let res = myAppend3 prf0 prf1 n m xs v2 
+    in case prf1 m n of
+       Refl -> x ::: res
 
- plusZeroRightNeutral :: SNat mx -> 'Z + mx :~: mx + 'Z
- plusZeroRightNeutral SZ     = Refl
- plusZeroRightNeutral (SS k) = cong (plusZeroRightNeutral k)
+plusZeroRightNeutral :: SNat mx -> 'Z + mx :~: mx + 'Z
+plusZeroRightNeutral SZ     = Refl
+plusZeroRightNeutral (SS k) = cong (plusZeroRightNeutral k)
 
- plusSuccRightSucc :: SNat left -> SNat right -> (left + 'S right) :~: 'S (left + right)
- plusSuccRightSucc SZ right        = Refl
- plusSuccRightSucc (SS left) right = cong $ plusSuccRightSucc left right 
+plusSuccRightSucc :: SNat left -> SNat right -> (left + 'S right) :~: 'S (left + right)
+plusSuccRightSucc SZ right        = Refl
+plusSuccRightSucc (SS left) right = cong $ plusSuccRightSucc left right 
 
- {-| RankNTypes were not really needed other than for clarity -}
- myAppend3' :: SNat n -> SNat m -> Vect n a -> Vect m a -> Vect (m + n) a
- myAppend3' = myAppend3 plusZeroRightNeutral plusSuccRightSucc
- 
- test2 = myAppend2 ("1" ::: Nil) ("2" ::: Nil)
- test3' = myAppend3' (SS SZ) (SS SZ) ("1" ::: Nil) ("2" ::: Nil)
+{-| RankNTypes were not really needed other than for clarity -}
+myAppend3' :: SNat n -> SNat m -> Vect n a -> Vect m a -> Vect (m + n) a
+myAppend3' = myAppend3 plusZeroRightNeutral plusSuccRightSucc
 
- {-| implicit version, SNatI n  is like SingI provides implicit evidence replacing SNat n -}
- myAppend3'' :: (SNatI n, SNatI m) => Vect n a -> Vect m a -> Vect (m + n) a
- myAppend3'' = myAppend3' sNat sNat 
+test2 = myAppend2 ("1" ::: Nil) ("2" ::: Nil)
+test3' = myAppend3' (SS SZ) (SS SZ) ("1" ::: Nil) ("2" ::: Nil)
 
- test3'' = myAppend3'' ("1" ::: Nil) ("2" ::: Nil)
+{-| implicit version, SNatI n  is like SingI provides implicit evidence replacing SNat n -}
+myAppend3'' :: (SNatI n, SNatI m) => Vect n a -> Vect m a -> Vect (m + n) a
+myAppend3'' = myAppend3' sNat sNat 
+
+test3'' = myAppend3'' ("1" ::: Nil) ("2" ::: Nil)
 ```
 
 
@@ -126,8 +139,8 @@ Side Note about Haskell's `~` vs `:~:` GADT
 But this works:
 
 ```Haskell
- test1 :: forall n m a. (n + m) ~ (m + n) => Vect (n + m) a -> Vect (m + n) a
- test1 = id
+test1 :: forall n m a. (n + m) ~ (m + n) => Vect (n + m) a -> Vect (m + n) a
+test1 = id
 ```
 
 This does not:

@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec8_3.idr](../blob/master/src/Part2/Sec8_3.lhs)  
+>_Source idr program:_  [/src/Part2/Sec8_3.idr](../blob/master/src/Part2/Sec8_3.idr)  
 >_Source lhs program:_ [/src/Part2/Sec8_3.lhs](../blob/master/src/Part2/Sec8_3.lhs)
 
 Section 8.3 Dec/DecEq vs Haskell
@@ -55,45 +55,45 @@ I currently have 2 implementations of `Nat` and `Vect`
 Both are equivalent, moving forward, I will focus on the second
 
 ```Haskell
- {-# LANGUAGE 
-    TemplateHaskell
-   , TypeOperators
-   , GADTs
-   , TypeFamilies
-   , DataKinds
-   , PolyKinds
-   , KindSignatures
-   , EmptyCase
-   , TypeSynonymInstances -- needed for DecEq instance of singletons SNat
-   , ScopedTypeVariables -- singletons need it
-   -- , TypeInType
-   , UndecidableInstances -- fancy DecEq instance for MyPair needs it
- #-}
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# LANGUAGE 
+   TemplateHaskell
+  , TypeOperators
+  , GADTs
+  , TypeFamilies
+  , DataKinds
+  , PolyKinds
+  , KindSignatures
+  , EmptyCase
+  , TypeSynonymInstances -- needed for DecEq instance of singletons SNat
+  , ScopedTypeVariables -- singletons need it
+  -- , TypeInType
+  , UndecidableInstances -- fancy DecEq instance for MyPair needs it
+#-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec8_3 where
- import Data.Type.Equality
- import Data.Kind (Type)
- import Data.Void
- import Util.SingVector (Nat(..), Vect(..), SVect(..), vlength, type SNat, type Sing(..))
- import Data.Singletons
- import Data.Singletons.TH
+module Part2.Sec8_3 where
+import Data.Type.Equality
+import Data.Kind (Type)
+import Data.Void
+import Util.SingVector (Nat(..), Vect(..), SVect(..), vlength, type SNat, type Sing(..))
+import Data.Singletons
+import Data.Singletons.TH
 ```
 
 `DecEq` 
 ------
 
 ```Haskell
- data Dec (prop :: Type) where
-    Yes :: prop -> Dec prop
-    No  :: (prop -> Void) -> Dec prop
+data Dec (prop :: Type) where
+   Yes :: prop -> Dec prop
+   No  :: (prop -> Void) -> Dec prop
 
- instance Show (Dec a) where
-   show (Yes _) = "Yes"
-   show (No _) = "No"
+instance Show (Dec a) where
+  show (Yes _) = "Yes"
+  show (No _) = "No"
 
- class DecEq (ty :: k -> Type) where
-      decEq :: ty a -> ty b -> Dec (ty a :~: ty b)
+class DecEq (ty :: k -> Type) where
+     decEq :: ty a -> ty b -> Dec (ty a :~: ty b)
 
 ```
 
@@ -101,23 +101,23 @@ Both are equivalent, moving forward, I will focus on the second
 ----------------
 
 ```Haskell
- instance DecEq (Sing :: Nat -> Type) where
-      decEq SZ SZ = Yes Refl
-      decEq SZ (SS k) = No $ zSIsNotSS k
-      decEq (SS k) SZ = No $ zSIsNotSS k . sym
-      decEq (SS k1) (SS k2) = let recv = decEq k1 k2
-                               in case recv of 
-                                   Yes prf -> Yes $ congSS prf
-                                   No contra -> No $ contra . revSS
+instance DecEq (Sing :: Nat -> Type) where
+     decEq SZ SZ = Yes Refl
+     decEq SZ (SS k) = No $ zSIsNotSS k
+     decEq (SS k) SZ = No $ zSIsNotSS k . sym
+     decEq (SS k1) (SS k2) = let recv = decEq k1 k2
+                              in case recv of 
+                                  Yes prf -> Yes $ congSS prf
+                                  No contra -> No $ contra . revSS
 
- congSS :: (SNat n :~: SNat m) -> (SNat ('S n) :~: SNat ('S m))
- congSS Refl = Refl
+congSS :: (SNat n :~: SNat m) -> (SNat ('S n) :~: SNat ('S m))
+congSS Refl = Refl
 
- revSS :: (SNat ('S n) :~: SNat ('S m)) -> (SNat n :~: SNat m)
- revSS Refl = Refl
+revSS :: (SNat ('S n) :~: SNat ('S m)) -> (SNat n :~: SNat m)
+revSS Refl = Refl
 
- zSIsNotSS :: SNat n -> (SNat 'Z :~: SNat ('S n)) -> Void
- zSIsNotSS _ x = case x of { }
+zSIsNotSS :: SNat n -> (SNat 'Z :~: SNat ('S n)) -> Void
+zSIsNotSS _ x = case x of { }
 ```
 
 ghci:
@@ -127,7 +127,7 @@ No
 *Part2.Sec8_3> decEq s1 s1
 Yes
 ```
-The above instance could be replaced with `instance DecEq SNat where`.   
+The above instance could be replaced with `instance DecEq SNat where ...`.   
 ghci:
 ```
 *Part2.Sec8_3> :info SNat
@@ -138,10 +138,10 @@ type SNat = Sing :: Nat -> *
 ---------------------
 
 ```Haskell
- exactLength :: SNat len -> Vect m a -> Maybe (Vect len a) 
- exactLength len vect = case decEq (vlength vect) len of
-         Yes Refl -> Just vect
-         No _ -> Nothing
+exactLength :: SNat len -> Vect m a -> Maybe (Vect len a) 
+exactLength len vect = case decEq (vlength vect) len of
+        Yes Refl -> Just vect
+        No _ -> Nothing
 ```
 
 ghci:
@@ -154,20 +154,20 @@ Just ("t" ::: Nil)
 `SingKind` version of `DecEq`
 -----------------------------
 
-I am having more luck with this approach to `DecEq`:
+I am having more luck with the following approach to `DecEq`:
 
 ```Haskell
- class SingKind k => DecEqSing k where
-      decEqSing :: forall (a :: k) (b :: k) . Sing a -> Sing b -> Dec (Sing a :~: Sing b)
+class SingKind k => DecEqSing k where
+     decEqSing :: forall (a :: k) (b :: k) . Sing a -> Sing b -> Dec (Sing a :~: Sing b)
 
- instance DecEqSing (Nat) where
-      decEqSing SZ SZ = Yes Refl
-      decEqSing SZ (SS k) = No $ zSIsNotSS k
-      decEqSing (SS k) SZ = No $ zSIsNotSS k . sym
-      decEqSing (SS k1) (SS k2) = let recv = decEqSing k1 k2
-                               in case recv of 
-                                   Yes prf -> Yes $ congSS prf
-                                   No contra -> No $ contra . revSS
+instance DecEqSing (Nat) where
+     decEqSing SZ SZ = Yes Refl
+     decEqSing SZ (SS k) = No $ zSIsNotSS k
+     decEqSing (SS k) SZ = No $ zSIsNotSS k . sym
+     decEqSing (SS k1) (SS k2) = let recv = decEqSing k1 k2
+                              in case recv of 
+                                  Yes prf -> Yes $ congSS prf
+                                  No contra -> No $ contra . revSS
 ```
 
 ghci:
@@ -186,11 +186,11 @@ constituent values.  Possible direction is to define `decEq` as type family as i
 But the following works and is closer to Idris
 
 ```Haskell
- -- Note, compilation errors when generating singletons for data MyPair a b = MkMyPair a b 
- -- if I try deriving Eq
- $(singletons [d|
-  data MyPair a b = MkMyPair a b deriving (Show)
-  |])
+-- Note, compilation errors when generating singletons for data MyPair a b = MkMyPair a b 
+-- if I try deriving Eq
+$(singletons [d|
+ data MyPair a b = MkMyPair a b deriving (Show)
+ |])
 ```
 
 Note:
@@ -203,25 +203,25 @@ SMkMyPair
 And Haskell allows me to express this nicely, the code is almost identical to Idris:
 
 ```Haskell
- instance (DecEq (Sing :: a -> Type), DecEq (Sing :: b -> Type)) => DecEq (Sing :: MyPair a b -> Type) where
-    decEq (SMkMyPair a1 b1) (SMkMyPair a2 b2) = case decEq a1 a2 of 
-         Yes Refl -> case decEq b1 b2 of
-             Yes Refl -> Yes Refl
-             No contra -> No (secondUnequal Refl contra)
-         No contra -> No (firstUnequal contra)
+instance (DecEq (Sing :: a -> Type), DecEq (Sing :: b -> Type)) => DecEq (Sing :: MyPair a b -> Type) where
+   decEq (SMkMyPair a1 b1) (SMkMyPair a2 b2) = case decEq a1 a2 of 
+        Yes Refl -> case decEq b1 b2 of
+            Yes Refl -> Yes Refl
+            No contra -> No (secondUnequal Refl contra)
+        No contra -> No (firstUnequal contra)
 
- instance (DecEqSing a, DecEqSing b) => DecEqSing (MyPair a b) where
-    decEqSing (SMkMyPair a1 b1) (SMkMyPair a2 b2) = case decEqSing a1 a2 of 
-         Yes Refl -> case decEqSing b1 b2 of
-             Yes Refl -> Yes Refl
-             No contra -> No (secondUnequal Refl contra)
-         No contra -> No (firstUnequal contra)
+instance (DecEqSing a, DecEqSing b) => DecEqSing (MyPair a b) where
+   decEqSing (SMkMyPair a1 b1) (SMkMyPair a2 b2) = case decEqSing a1 a2 of 
+        Yes Refl -> case decEqSing b1 b2 of
+            Yes Refl -> Yes Refl
+            No contra -> No (secondUnequal Refl contra)
+        No contra -> No (firstUnequal contra)
 
- firstUnequal :: ((Sing a1 :~: Sing a2) -> Void) -> (Sing (MkMyPair a1 b1) :~: Sing (MkMyPair a2 b2)) -> Void
- firstUnequal contra Refl = contra Refl
+firstUnequal :: ((Sing a1 :~: Sing a2) -> Void) -> (Sing (MkMyPair a1 b1) :~: Sing (MkMyPair a2 b2)) -> Void
+firstUnequal contra Refl = contra Refl
 
- secondUnequal :: (Sing a1 :~: Sing a2) -> ((Sing b1 :~: Sing b2) -> Void) ->  (Sing (MkMyPair a1 b1) :~: Sing (MkMyPair a2 b2)) -> Void
- secondUnequal Refl contra Refl = contra Refl
+secondUnequal :: (Sing a1 :~: Sing a2) -> ((Sing b1 :~: Sing b2) -> Void) ->  (Sing (MkMyPair a1 b1) :~: Sing (MkMyPair a2 b2)) -> Void
+secondUnequal Refl contra Refl = contra Refl
 ```
 
 This is all very similar to Idris!

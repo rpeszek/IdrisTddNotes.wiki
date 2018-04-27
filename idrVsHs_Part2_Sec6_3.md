@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_3b.idr](../blob/master/src/Part2/Sec6_3.lhs)  
+>_Source idr program:_  [/src/Part2/Sec6_3b.idr](../blob/master/src/Part2/Sec6_3b.idr)  
 >_Source lhs program:_ [/src/Part2/Sec6_3.lhs](../blob/master/src/Part2/Sec6_3.lhs)
 
 Section 6.3. data store with adjustable schema example vs Haskell
@@ -213,68 +213,68 @@ in the future. Obviously, the existence of super nice parser (and other) librari
 *  Seems like Idris is more flexible with operator names like `.+.`
    
 ```Haskell
- {-# LANGUAGE 
-    StandaloneDeriving
-    , GADTs
-    , KindSignatures
-    , DataKinds
-    , TypeOperators 
-    , TypeFamilies
-    , ScopedTypeVariables
-    , OverloadedStrings
-    , AllowAmbiguousTypes -- prevents "‘SchemaType’ is a type function, and may not be injective" error
+{-# LANGUAGE 
+   StandaloneDeriving
+   , GADTs
+   , KindSignatures
+   , DataKinds
+   , TypeOperators 
+   , TypeFamilies
+   , ScopedTypeVariables
+   , OverloadedStrings
+   , AllowAmbiguousTypes -- prevents "‘SchemaType’ is a type function, and may not be injective" error
 
-    -- rest is needed for HList appending
-    , PolyKinds
-    , MultiParamTypeClasses
-    , FlexibleInstances
-    , UndecidableInstances
- #-}
+   -- rest is needed for HList appending
+   , PolyKinds
+   , MultiParamTypeClasses
+   , FlexibleInstances
+   , UndecidableInstances
+#-}
 
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec6_3 where
- import Control.Applicative ((<|>))
- import Data.Monoid ((<>))
- import Data.Kind (Type)
- -- I struggled with "Couldn't match type ‘n’ with ‘(n + 1) - 1’" in addToStore implementation
- -- when trying to use TypeLits based Vect
- -- import GHC.TypeLits
- -- import Part2.Sec6_2_1 (Vect(..), SNat(..), UnknownNat(..), sNatToUnknownNat, unknownNatToInteger)
- import Util.NonLitsNatAndVector (Vect(..), Nat(..), SNat(..), SomeNat(..), sNatToSomeNat, someNatToInteger)
- import Data.ByteString (ByteString)
- import qualified Data.ByteString as B
- import qualified Data.ByteString.Char8 as CH8
- import Util.AttoparsecUtil (optional, spaces, between, parseAll)
- import Data.Attoparsec.ByteString.Char8 
- import Prelude hiding (getLine, putStrLn)
+module Part2.Sec6_3 where
+import Control.Applicative ((<|>))
+import Data.Monoid ((<>))
+import Data.Kind (Type)
+-- I struggled with "Couldn't match type ‘n’ with ‘(n + 1) - 1’" in addToStore implementation
+-- when trying to use TypeLits based Vect
+-- import GHC.TypeLits
+-- import Part2.Sec6_2_1 (Vect(..), SNat(..), UnknownNat(..), sNatToUnknownNat, unknownNatToInteger)
+import Util.NonLitsNatAndVector (Vect(..), Nat(..), SNat(..), SomeNat(..), sNatToSomeNat, someNatToInteger)
+import Data.ByteString (ByteString)
+import qualified Data.ByteString as B
+import qualified Data.ByteString.Char8 as CH8
+import Util.AttoparsecUtil (optional, spaces, between, parseAll)
+import Data.Attoparsec.ByteString.Char8 
+import Prelude hiding (getLine, putStrLn)
 
- {-| Almost the same as Idris version
-    I had hard time using .+. so I changed it.
-    TODO learn why
- -}
- data Schema = SString
-             | SInt
-             | (:+) Schema Schema
-              deriving Show
- infixr 5 :+
+{-| Almost the same as Idris version
+   I had hard time using .+. so I changed it.
+   TODO learn why
+-}
+data Schema = SString
+            | SInt
+            | (:+) Schema Schema
+             deriving Show
+infixr 5 :+
 
- {-| Type level representation of Schema (reflexion).
-  This adds quite a bit of boilerplate avoided with singletons
- -}
- data SSchema (sch :: Schema) where
-   SSString :: SSchema 'SString 
-   SSInt :: SSchema 'SInt
-   SSCons :: SSchema s1 -> SSchema s2 -> SSchema (s1 :+ s2) 
+{-| Type level representation of Schema (reflexion).
+ This adds quite a bit of boilerplate avoided with singletons
+-}
+data SSchema (sch :: Schema) where
+  SSString :: SSchema 'SString 
+  SSInt :: SSchema 'SInt
+  SSCons :: SSchema s1 -> SSchema s2 -> SSchema (s1 :+ s2) 
 
- {-| type family instead of type-level function used in Idris, but almost identical -}
- type family SchemaType  (sch :: Schema) :: Type where
-  SchemaType 'SString = ByteString
-  SchemaType 'SInt = Int
-  SchemaType (x :+ y) = (SchemaType x, SchemaType y)
+{-| type family instead of type-level function used in Idris, but almost identical -}
+type family SchemaType  (sch :: Schema) :: Type where
+ SchemaType 'SString = ByteString
+ SchemaType 'SInt = Int
+ SchemaType (x :+ y) = (SchemaType x, SchemaType y)
 
- testST :: SchemaType ('SInt :+ 'SString :+ 'SInt)
- testST = undefined
+testST :: SchemaType ('SInt :+ 'SString :+ 'SInt)
+testST = undefined
 ```
 
 ghci:
@@ -290,11 +290,11 @@ https://hackage.haskell.org/package/ghc-prim-0.4.0.0/docs/GHC-Tuple.html
 I would prefer to replace tuples with something better and HList comes to mind.
 
 ```Haskell
- data HList (as :: [Type]) where
-   HNil :: HList '[]
-   (::-) :: a -> HList as -> HList (a ': as)
+data HList (as :: [Type]) where
+  HNil :: HList '[]
+  (::-) :: a -> HList as -> HList (a ': as)
 
- infixr 5 ::-
+infixr 5 ::-
 ```
 
 ghci:
@@ -308,27 +308,27 @@ The following code is copied from the `HList` package
 https://hackage.haskell.org/package/HList-0.4.1.0 
 
 ```Haskell
- type family HAppendListR (l1 :: [k]) (l2 :: [k]) :: [k]
- type instance HAppendListR '[] l = l
- type instance HAppendListR (e ': l) l' = e ': HAppendListR l l'
+type family HAppendListR (l1 :: [k]) (l2 :: [k]) :: [k]
+type instance HAppendListR '[] l = l
+type instance HAppendListR (e ': l) l' = e ': HAppendListR l l'
 
- class HAppendList l1 l2 where
-  hAppendList :: HList l1 -> HList l2 -> HList (HAppendListR l1 l2)
- instance HAppendList '[] l2 where
-   hAppendList HNil l = l
- instance HAppendList l l' => HAppendList (x ': l) l' where
-   hAppendList (x ::- l) l' = x ::- (hAppendList l l')
+class HAppendList l1 l2 where
+ hAppendList :: HList l1 -> HList l2 -> HList (HAppendListR l1 l2)
+instance HAppendList '[] l2 where
+  hAppendList HNil l = l
+instance HAppendList l l' => HAppendList (x ': l) l' where
+  hAppendList (x ::- l) l' = x ::- (hAppendList l l')
 
- type family SchemaTypeList  (sch :: Schema) :: [Type] where
-   SchemaTypeList 'SString = '[ByteString]
-   SchemaTypeList 'SInt = '[Int] 
-   SchemaTypeList (x :+ y) = HAppendListR (SchemaTypeList x) (SchemaTypeList y)
+type family SchemaTypeList  (sch :: Schema) :: [Type] where
+  SchemaTypeList 'SString = '[ByteString]
+  SchemaTypeList 'SInt = '[Int] 
+  SchemaTypeList (x :+ y) = HAppendListR (SchemaTypeList x) (SchemaTypeList y)
 
- type family SchemaTypeHList  (sch :: Schema) :: Type where
-   SchemaTypeHList sch = HList (SchemaTypeList sch)
+type family SchemaTypeHList  (sch :: Schema) :: Type where
+  SchemaTypeHList sch = HList (SchemaTypeList sch)
 
- testSTList :: SchemaTypeHList ('SInt :+ 'SString :+ 'SInt)
- testSTList = undefined
+testSTList :: SchemaTypeHList ('SInt :+ 'SString :+ 'SInt)
+testSTList = undefined
 ```
 
 ghci:
@@ -340,12 +340,12 @@ This is great, it works!, but feels like swimming upstream (checkout my list of 
 __I will continue__ with nested tuples.
 
 ```Haskell
- data Command (sch :: Schema) where
-            -- SetSchema is polymorphic in schema type
-            SetSchema :: SSchema asch -> Command sch
-            Add :: SchemaType sch -> Command sch
-            Get :: Int -> Command sch
-            Quit :: Command sch
+data Command (sch :: Schema) where
+           -- SetSchema is polymorphic in schema type
+           SetSchema :: SSchema asch -> Command sch
+           Add :: SchemaType sch -> Command sch
+           Get :: Int -> Command sch
+           Quit :: Command sch
 ```
 
 I need to create an equivalent for `SetSchema` data constructor from Idris.   
@@ -366,23 +366,23 @@ definition for `SetSchema`, potentially removing the need for a helper type but 
 deviate from Idris version I am trying to mimic.  
 
 ```Haskell
- data AnySchema (sch :: Schema) where
-            MkAnySchema :: SSchema asch -> AnySchema sch
+data AnySchema (sch :: Schema) where
+           MkAnySchema :: SSchema asch -> AnySchema sch
 
- toAnySchema :: Schema -> AnySchema sch
- toAnySchema SString = MkAnySchema SSString
- toAnySchema SInt = MkAnySchema SSInt
- toAnySchema (s1 :+ s2) = 
-        case toAnySchema s1 of
-          MkAnySchema s1' -> case toAnySchema s2 of 
-            MkAnySchema s2' ->
-              MkAnySchema (s1' `SSCons` s2') 
- 
- toSetSchemaCommand :: AnySchema sch -> Command sch
- toSetSchemaCommand (MkAnySchema x) = SetSchema x
+toAnySchema :: Schema -> AnySchema sch
+toAnySchema SString = MkAnySchema SSString
+toAnySchema SInt = MkAnySchema SSInt
+toAnySchema (s1 :+ s2) = 
+       case toAnySchema s1 of
+         MkAnySchema s1' -> case toAnySchema s2 of 
+           MkAnySchema s2' ->
+             MkAnySchema (s1' `SSCons` s2') 
 
- schemaToSchemaCmd :: Schema -> Command sch 
- schemaToSchemaCmd  = toSetSchemaCommand . toAnySchema
+toSetSchemaCommand :: AnySchema sch -> Command sch
+toSetSchemaCommand (MkAnySchema x) = SetSchema x
+
+schemaToSchemaCmd :: Schema -> Command sch 
+schemaToSchemaCmd  = toSetSchemaCommand . toAnySchema
 ```
 
 For datastore I still need to use a GADT (regular records will not do).
@@ -391,51 +391,51 @@ no need to parametrize DataStore with schema in Idris. In haskell I need that
 to implement `addToStore`
 
 ```Haskell
- data DataStore (sch :: Schema) where
-    MkDataStore :: SSchema sc -> SNat n -> Vect n (SchemaType sc) -> DataStore sc
+data DataStore (sch :: Schema) where
+   MkDataStore :: SSchema sc -> SNat n -> Vect n (SchemaType sc) -> DataStore sc
 
- {- helper methods used with DataStore -}
- 
- {-| This one maps to just schema in Idris which is overloaded name -}
- getSchema :: DataStore sch -> SSchema sch 
- getSchema (MkDataStore sch _ _) = sch
+{- helper methods used with DataStore -}
 
- size :: DataStore sch -> SomeNat
- size (MkDataStore _ size _) = sNatToSomeNat size
+{-| This one maps to just schema in Idris which is overloaded name -}
+getSchema :: DataStore sch -> SSchema sch 
+getSchema (MkDataStore sch _ _) = sch
 
- display :: SSchema sch -> SchemaType sch -> ByteString
- display SSString item = item
- display SSInt item =  CH8.pack . show $ item
- display (SSCons sch1 sch2) (item1, item2) = display sch1 item1 <> " " <> display sch2 item2 
+size :: DataStore sch -> SomeNat
+size (MkDataStore _ size _) = sNatToSomeNat size
+
+display :: SSchema sch -> SchemaType sch -> ByteString
+display SSString item = item
+display SSInt item =  CH8.pack . show $ item
+display (SSCons sch1 sch2) (item1, item2) = display sch1 item1 <> " " <> display sch2 item2 
 ```
 
 Instead of implementing Fin type (which I plan to do later) getEntry
 is coded directly in not as type safe way:
 
 ```Haskell
- {-| getvelem is total because at some point vector will reduce to Nil 
-     returning Just value only if 0 index is encountered during recursion
- -}
- getvelem :: Int -> Vect n a -> Maybe a
- getvelem _ Nil = Nothing
- getvelem 0 (x ::: _) = Just x
- getvelem i (_ ::: xs) = getvelem (i - 1) xs
+{-| getvelem is total because at some point vector will reduce to Nil 
+    returning Just value only if 0 index is encountered during recursion
+-}
+getvelem :: Int -> Vect n a -> Maybe a
+getvelem _ Nil = Nothing
+getvelem 0 (x ::: _) = Just x
+getvelem i (_ ::: xs) = getvelem (i - 1) xs
 
- retrieve :: Int -> DataStore sch -> Maybe (SchemaType sch)
- retrieve pos (MkDataStore _ _ vect) = getvelem pos vect
- 
- getEntry :: Int -> DataStore sch -> Maybe ByteString 
- getEntry pos store@(MkDataStore ss _ vect)  = 
-        if pos < 0
-        then Just ("Out of range") 
-        else case retrieve pos store of
-           Nothing -> Just "Out of range"
-           Just rec  -> Just (display ss rec)
+retrieve :: Int -> DataStore sch -> Maybe (SchemaType sch)
+retrieve pos (MkDataStore _ _ vect) = getvelem pos vect
 
- setSchema :: DataStore asch -> SSchema sch -> Maybe (DataStore sch)
- setSchema store schema = case size store of
-           SomeNat SZ -> Just (MkDataStore schema SZ Nil)
-           SomeNat _  -> Nothing 
+getEntry :: Int -> DataStore sch -> Maybe ByteString 
+getEntry pos store@(MkDataStore ss _ vect)  = 
+       if pos < 0
+       then Just ("Out of range") 
+       else case retrieve pos store of
+          Nothing -> Just "Out of range"
+          Just rec  -> Just (display ss rec)
+
+setSchema :: DataStore asch -> SSchema sch -> Maybe (DataStore sch)
+setSchema store schema = case size store of
+          SomeNat SZ -> Just (MkDataStore schema SZ Nil)
+          SomeNat _  -> Nothing 
 ```
 
 One thing that Idris makes easier is defining of locally scoped `where` functions.
@@ -443,16 +443,16 @@ To make these work in Haskell I cannot just use dependently typed variables that
 already in scope. 
 
 ```Haskell
- {-| This one is also more complicated compared to Idris -}
- addToStore :: DataStore sc -> SchemaType sc -> DataStore sc
- addToStore (MkDataStore schema size elems) newitem
-            = MkDataStore schema (SS size) (addToData schema newitem size elems)
-    where
-      -- I had to bring type level schema and size evidence to make it work
-      -- Couldn't match type ‘n’ with ‘(n + 1) - 1’ when using Part2.Sec6_2_1 definitions
-      addToData ::  SSchema sc -> SchemaType sc -> SNat oldsize -> Vect oldsize (SchemaType sc) -> Vect ('S oldsize) (SchemaType sc)
-      addToData schema newitem SZ Nil = newitem ::: Nil
-      addToData schema newitem (SS n) (item ::: items) = item ::: addToData schema newitem n items
+{-| This one is also more complicated compared to Idris -}
+addToStore :: DataStore sc -> SchemaType sc -> DataStore sc
+addToStore (MkDataStore schema size elems) newitem
+           = MkDataStore schema (SS size) (addToData schema newitem size elems)
+   where
+     -- I had to bring type level schema and size evidence to make it work
+     -- Couldn't match type ‘n’ with ‘(n + 1) - 1’ when using Part2.Sec6_2_1 definitions
+     addToData ::  SSchema sc -> SchemaType sc -> SNat oldsize -> Vect oldsize (SchemaType sc) -> Vect ('S oldsize) (SchemaType sc)
+     addToData schema newitem SZ Nil = newitem ::: Nil
+     addToData schema newitem (SS n) (item ::: items) = item ::: addToData schema newitem n items
 ```
 
 
@@ -461,49 +461,49 @@ The following parsers map directly to Idris code (I have reimplemented some of I
 parser code in `Util.AttoparsecUtil`)
 
 ```Haskell
- sstring :: Parser Schema 
- sstring =  string "String" *> pure SString
+sstring :: Parser Schema 
+sstring =  string "String" *> pure SString
 
- sint :: Parser Schema
- sint = string "Int" *> pure SInt
+sint :: Parser Schema
+sint = string "Int" *> pure SInt
 
- scolumn :: Parser Schema
- scolumn = sstring <|> sint
+scolumn :: Parser Schema
+scolumn = sstring <|> sint
 
- schemaBody :: Parser Schema 
- schemaBody = do  
-      col  <- scolumn
-      _    <- optional spaces
-      rest <- optional schemaBody
-      case rest of
-         Nothing ->  pure col
-         Just rest -> pure (col :+ rest)
+schemaBody :: Parser Schema 
+schemaBody = do  
+     col  <- scolumn
+     _    <- optional spaces
+     rest <- optional schemaBody
+     case rest of
+        Nothing ->  pure col
+        Just rest -> pure (col :+ rest)
 
- schema :: Parser Schema 
- schema = string "schema" *> spaces *> schemaBody
+schema :: Parser Schema 
+schema = string "schema" *> spaces *> schemaBody
 
- schemaTypeBody :: SSchema sch -> Parser (SchemaType sch)
- schemaTypeBody SSString = between (char '"') (char '"')
- schemaTypeBody SSInt = decimal
- schemaTypeBody (schemal `SSCons` schemar) = do
-                 parsed1 <- schemaTypeBody schemal
-                 _    <- spaces
-                 parsed2 <- schemaTypeBody schemar
-                 return (parsed1, parsed2)
+schemaTypeBody :: SSchema sch -> Parser (SchemaType sch)
+schemaTypeBody SSString = between (char '"') (char '"')
+schemaTypeBody SSInt = decimal
+schemaTypeBody (schemal `SSCons` schemar) = do
+                parsed1 <- schemaTypeBody schemal
+                _    <- spaces
+                parsed2 <- schemaTypeBody schemar
+                return (parsed1, parsed2)
 
- schemaType :: SSchema sch -> Parser (SchemaType sch)
- schemaType sch = string "add" *> spaces *> schemaTypeBody sch
+schemaType :: SSchema sch -> Parser (SchemaType sch)
+schemaType sch = string "add" *> spaces *> schemaTypeBody sch
 ```
 
 And the main adjustment in the `command` parser is the use of the polymorphic
 `schemaToSchemaCmd` function:
 
 ```Haskell
- command :: SSchema sc -> Parser (Command sc)
- command sc = schemaToSchemaCmd <$> schema <|>
-              (string "quit" *> pure Quit) <|>
-              (string "get") *> spaces *> (Get <$> decimal) <|>
-              (Add <$> schemaType sc)
+command :: SSchema sc -> Parser (Command sc)
+command sc = schemaToSchemaCmd <$> schema <|>
+             (string "quit" *> pure Quit) <|>
+             (string "get") *> spaces *> (Get <$> decimal) <|>
+             (Add <$> schemaType sc)
 ```
 
 In Idris, DataStore is just a Type, to keep things strongly typed I had enhanced
@@ -511,44 +511,44 @@ it to accept schema as type variable.  I still need to have just a plain type to
 implement `processInput`.
 
 ```Haskell
- data UnknownDataStore where
-   MkUnknownStore :: DataStore sc -> UnknownDataStore
+data UnknownDataStore where
+  MkUnknownStore :: DataStore sc -> UnknownDataStore
 
- processInput :: UnknownDataStore -> ByteString -> Maybe (ByteString, UnknownDataStore)
- processInput (MkUnknownStore store) input 
-           =  let ss = getSchema store
-              in case parseAll (command ss) input of
-                  Left msg -> Just ("Invalid command: " <> CH8.pack msg, MkUnknownStore store)
-                  Right (Add item) ->
-                     Just ("ID " <> CH8.pack ( show (someNatToInteger . size $ store)), MkUnknownStore $ addToStore store item)
-                  Right (Get pos) -> (\s -> (s, MkUnknownStore store)) <$> getEntry pos store
-                  Right (SetSchema schema') -> case setSchema store schema' of
-                         Nothing -> Just ("Can't update schema", MkUnknownStore store)
-                         Just store' -> Just ("OK", MkUnknownStore store')
-                  Right Quit -> Nothing
- 
+processInput :: UnknownDataStore -> ByteString -> Maybe (ByteString, UnknownDataStore)
+processInput (MkUnknownStore store) input 
+          =  let ss = getSchema store
+             in case parseAll (command ss) input of
+                 Left msg -> Just ("Invalid command: " <> CH8.pack msg, MkUnknownStore store)
+                 Right (Add item) ->
+                    Just ("ID " <> CH8.pack ( show (someNatToInteger . size $ store)), MkUnknownStore $ addToStore store item)
+                 Right (Get pos) -> (\s -> (s, MkUnknownStore store)) <$> getEntry pos store
+                 Right (SetSchema schema') -> case setSchema store schema' of
+                        Nothing -> Just ("Can't update schema", MkUnknownStore store)
+                        Just store' -> Just ("OK", MkUnknownStore store')
+                 Right Quit -> Nothing
+
 ```
 
 Cloned from Idris `replWith` (it is somewhat less flexible, prints and reads whole lines): 
 
 ```Haskell
- replWith :: a -> ByteString -> (a -> ByteString -> Maybe (ByteString, a)) -> IO ()
- replWith acc prompt onInput = do 
-                 CH8.putStr prompt
-                 x <- B.getLine
-                 case onInput acc x of
-                      Just (out, acc') -> do CH8.putStrLn out
-                                             replWith acc' prompt onInput
-                      Nothing -> pure ()
+replWith :: a -> ByteString -> (a -> ByteString -> Maybe (ByteString, a)) -> IO ()
+replWith acc prompt onInput = do 
+                CH8.putStr prompt
+                x <- B.getLine
+                case onInput acc x of
+                     Just (out, acc') -> do CH8.putStrLn out
+                                            replWith acc' prompt onInput
+                     Nothing -> pure ()
 
- initDs :: DataStore 'SString
- initDs = MkDataStore SSString SZ Nil
+initDs :: DataStore 'SString
+initDs = MkDataStore SSString SZ Nil
 
- testDs :: DataStore ('SInt :+ 'SString)
- testDs = MkDataStore (SSInt `SSCons` SSString) SZ Nil
+testDs :: DataStore ('SInt :+ 'SString)
+testDs = MkDataStore (SSInt `SSCons` SSString) SZ Nil
 
- sec6_3 :: IO ()
- sec6_3 = replWith (MkUnknownStore initDs) "Command: " processInput
+sec6_3 :: IO ()
+sec6_3 = replWith (MkUnknownStore initDs) "Command: " processInput
 ```
 
 ghci

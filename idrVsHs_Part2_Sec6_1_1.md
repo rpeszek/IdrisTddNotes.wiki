@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_1_1.idr](../blob/master/src/Part2/Sec6_1_1.lhs)  
+>_Source idr program:_  [/src/Part2/Sec6_1_1.idr](../blob/master/src/Part2/Sec6_1_1.idr)  
 >_Source lhs program:_ [/src/Part2/Sec6_1_1.lhs](../blob/master/src/Part2/Sec6_1_1.lhs)
 
 Section 6.1.1. Type level functions as type synonyms vs Haskell
@@ -60,45 +60,45 @@ Haskell can use type families instead of type synonyms as well.
 Idris seems much simpler.
  
 ```Haskell
- {-# LANGUAGE  
-    TypeFamilies
-  , DataKinds
- #-}
- module Part2.Sec6_1_1 where
- import Part2.Sec3_2_3 (Vect(..))
- import Part2.Sec5_3_3 (VectUnknown, SNat, listToVect)
- import Data.Kind (Type)
- import GHC.TypeLits
+{-# LANGUAGE  
+   TypeFamilies
+ , DataKinds
+#-}
+module Part2.Sec6_1_1 where
+import Part2.Sec3_2_3 (Vect(..))
+import Part2.Sec5_3_3 (VectUnknown, SNat, listToVect)
+import Data.Kind (Type)
+import GHC.TypeLits
 
- {- Using type synomyms -}
- type Position = (Double, Double)
- type Polygon n = Vect n Position
+{- Using type synomyms -}
+type Position = (Double, Double)
+type Polygon n = Vect n Position
 
- {-| Naive test function -}
- sumFirst :: [Position] -> Double
- sumFirst list = sum (map fst list)
+{-| Naive test function -}
+sumFirst :: [Position] -> Double
+sumFirst list = sum (map fst list)
 
- tri :: Polygon 3
- tri = (0.0, 0.0) ::: ((3.0, 0.0) ::: ((0.0, 4.0) ::: Nil))
- 
- type PolygonUnk = VectUnknown Position
- 
- triUnk :: PolygonUnk
- triUnk = listToVect [(0.0, 0.0), (3.0, 0.0), (0.0, 4.0)]
+tri :: Polygon 3
+tri = (0.0, 0.0) ::: ((3.0, 0.0) ::: ((0.0, 4.0) ::: Nil))
 
- {- Using Type families -}
- type family Position' :: Type where
-    Position' = (Double, Double) 
+type PolygonUnk = VectUnknown Position
 
- type family Polygon' (n :: Nat) :: Type where
-     Polygon' n = Vect n (Double, Double) 
+triUnk :: PolygonUnk
+triUnk = listToVect [(0.0, 0.0), (3.0, 0.0), (0.0, 4.0)]
 
- {-| Naive test function using list of Type families!-}
- sumFirst' :: [Position'] -> Double
- sumFirst' list = sum (map fst list)
+{- Using Type families -}
+type family Position' :: Type where
+   Position' = (Double, Double) 
 
- tri' :: Polygon' 3
- tri' = (0.0, 0.0) ::: ((3.0, 0.0) ::: ((0.0, 4.0) ::: Nil))
+type family Polygon' (n :: Nat) :: Type where
+    Polygon' n = Vect n (Double, Double) 
+
+{-| Naive test function using list of Type families!-}
+sumFirst' :: [Position'] -> Double
+sumFirst' list = sum (map fst list)
+
+tri' :: Polygon' 3
+tri' = (0.0, 0.0) ::: ((3.0, 0.0) ::: ((0.0, 4.0) ::: Nil))
 ```
 
 Idris shines!

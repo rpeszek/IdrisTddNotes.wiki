@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_2_1.idr](../blob/master/src/Part2/Sec6_2_1.lhs)  
+>_Source idr program:_  [/src/Part2/Sec6_2_1.idr](../blob/master/src/Part2/Sec6_2_1.idr)  
 >_Source lhs program:_ [/src/Part2/Sec6_2_1.lhs](../blob/master/src/Part2/Sec6_2_1.lhs)
 
 Section 6.2.1. adder example vs Haskell
@@ -38,23 +38,23 @@ Compared to Haskell
 -------------------
 
 ```Haskell
- {-# LANGUAGE 
-      GADTs
-    , KindSignatures
-    , DataKinds
-    , TypeOperators 
-    , TypeFamilies
-    , StandaloneDeriving
-    , UndecidableInstances
- #-}
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# LANGUAGE 
+     GADTs
+   , KindSignatures
+   , DataKinds
+   , TypeOperators 
+   , TypeFamilies
+   , StandaloneDeriving
+   , UndecidableInstances
+#-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec6_2_1 where
- import Data.Kind (Type)
- import GHC.TypeLits
- import Data.Proxy
- -- import Part2.Sec5_3_3 (SNat(..))
- -- import Part2.Sec3_2_3 (Vect(..))
+module Part2.Sec6_2_1 where
+import Data.Kind (Type)
+import GHC.TypeLits
+import Data.Proxy
+-- import Part2.Sec5_3_3 (SNat(..))
+-- import Part2.Sec3_2_3 (Vect(..))
 ```
 
 __GADT solution__  
@@ -62,38 +62,38 @@ This code is quite verbose and not very close to Idris.  Type Family solution
 gets much closer.
 
 ```Haskell
- data AdderGadt (n:: Nat) where
-    ZAdder :: Int -> AdderGadt 0
-    SAdder :: (Int -> AdderGadt (n - 1)) -> AdderGadt n
+data AdderGadt (n:: Nat) where
+   ZAdder :: Int -> AdderGadt 0
+   SAdder :: (Int -> AdderGadt (n - 1)) -> AdderGadt n
 
- instance Show (AdderGadt n) where
-    show (ZAdder i) = show i
-    show (SAdder f) = "Unresolved"
+instance Show (AdderGadt n) where
+   show (ZAdder i) = show i
+   show (SAdder f) = "Unresolved"
 
- createAdder :: SNat n -> Int -> AdderGadt n
- createAdder SZ acc = ZAdder acc
- createAdder (SS sn) acc = SAdder (\nextArg -> createAdder sn (nextArg + acc)) 
+createAdder :: SNat n -> Int -> AdderGadt n
+createAdder SZ acc = ZAdder acc
+createAdder (SS sn) acc = SAdder (\nextArg -> createAdder sn (nextArg + acc)) 
 
- resolveAdder ::  AdderGadt n -> Vect n Int -> Int 
- resolveAdder (ZAdder i) _ = i
- resolveAdder (SAdder f) (x ::: xs) = resolveAdder (f x) xs
- -- this condition should not be needed but
- -- GHC reports Pattern match(es) are non-exhaustive 
- resolveAdder (SAdder _) Nil = error "This should be impossible"
+resolveAdder ::  AdderGadt n -> Vect n Int -> Int 
+resolveAdder (ZAdder i) _ = i
+resolveAdder (SAdder f) (x ::: xs) = resolveAdder (f x) xs
+-- this condition should not be needed but
+-- GHC reports Pattern match(es) are non-exhaustive 
+resolveAdder (SAdder _) Nil = error "This should be impossible"
 
- {- Realigned SNat and Vect -}
+{- Realigned SNat and Vect -}
 
- data SNat (n :: Nat) where
-  SZ :: SNat 0
-  SS :: SNat (n - 1) -> SNat n
+data SNat (n :: Nat) where
+ SZ :: SNat 0
+ SS :: SNat (n - 1) -> SNat n
 
- data Vect (n::Nat) a where
-   Nil :: Vect 0 a
-   (:::) :: a -> Vect (n - 1) a -> Vect n a
- infixr 5 :::
+data Vect (n::Nat) a where
+  Nil :: Vect 0 a
+  (:::) :: a -> Vect (n - 1) a -> Vect n a
+infixr 5 :::
 
- sTwo = SS (SS SZ)
- test = resolveAdder (createAdder sTwo 0) (3 ::: 2 ::: Nil) 
+sTwo = SS (SS SZ)
+test = resolveAdder (createAdder sTwo 0) (3 ::: 2 ::: Nil) 
 ```
 
 this seems type safe and works. The error message on type mismatch is interesting:
@@ -104,30 +104,23 @@ this seems type safe and works. The error message on type mismatch is interestin
       createAdder :: SNat 2 -> Integer -> AdderGadt 3
 ```
 
+I am still using `GHC.TypeLits`. 
 I had to realign Vec and SNat to be based on the predecessor `n - 1` instead of 
-a successor `1 + n` or `n + 1`
-to avoid errors like these (for `1 + n`)
+a successor `1 + n` or `n + 1` to avoid errors like the following (for `1 + n`)
 ```
  Could not deduce: n2 ~ n1
   from the context: n ~ (1 + n1)
 ```
-or (for `n + 1`)
-```
-Couldn't match type ‘n’ with ‘(n - 1) + 1’
-```
-or
-```
- Could not deduce: (n - 1) ~ n1
-  from the context: n ~ (1 + n1)
-```
+These errors could be fixable, but using `n - 1' approach seems simpler.
+
 
 __Type family solution (first attempt)__   
 This code is almost exactly the same as Idris code:
 
 ```Haskell
- type family AdderType (n :: Nat) :: Type where
-   AdderType 0 = Int
-   AdderType n = Int -> AdderType (n - 1)
+type family AdderType (n :: Nat) :: Type where
+  AdderType 0 = Int
+  AdderType n = Int -> AdderType (n - 1)
 ```
 
 However attempting to compile this:
@@ -149,22 +142,22 @@ __Type family solution (working)__
 The problem seems to be again with `TypeLits`, this works just fine:
 
 ```Haskell
- data Nat' = Z' | S' Nat' 
- 
- data SNat' (n :: Nat') where
-   SZ' :: SNat' Z'
-   SS' :: SNat' n -> SNat' (S' n)
- 
- type family AdderType' (n :: Nat') :: Type where
-   AdderType' Z' = Int
-   AdderType' (S' n) = Int -> AdderType' n
- 
- adder' :: SNat' n -> Int -> AdderType' n
- adder' SZ' acc = acc
- adder' (SS' k) acc = \nextArg -> adder' k (nextArg + acc)
+data Nat' = Z' | S' Nat' 
 
- sTwo' = SS' (SS' SZ')
- test' = adder' sTwo' 0 3 2
+data SNat' (n :: Nat') where
+  SZ' :: SNat' Z'
+  SS' :: SNat' n -> SNat' (S' n)
+
+type family AdderType' (n :: Nat') :: Type where
+  AdderType' Z' = Int
+  AdderType' (S' n) = Int -> AdderType' n
+
+adder' :: SNat' n -> Int -> AdderType' n
+adder' SZ' acc = acc
+adder' (SS' k) acc = \nextArg -> adder' k (nextArg + acc)
+
+sTwo' = SS' (SS' SZ')
+test' = adder' sTwo' 0 3 2
 ```
 
 ghci output:
@@ -187,11 +180,9 @@ ghci output:
 
 Conclusions
 -----------
-I am finding that using GHC.TypeLits Nat is a struggle.  I often get errors like 
-Couldn't match type ‘n’ with ‘(n + 1) - 1’.  using constraints like 
-`n ~ ((n + 1) - 1)` does not help. To move forward I created
+I am finding that using GHC.TypeLits Nat is a bit of a struggle.  I often get errors like 
+Couldn't match type ‘n’ with ‘(n + 1) - 1’.  Using constraints like 
+`n ~ ((n + 1) - 1)` does not always help. To move forward I created
 Util.NonLitsNatAndVector.hs.
-
-I may revisit this issue at some point.
 
 I like Idris more and more!

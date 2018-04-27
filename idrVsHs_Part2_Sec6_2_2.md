@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_2_2.idr](../blob/master/src/Part2/Sec6_2_2.lhs)  
+>_Source idr program:_  [/src/Part2/Sec6_2_2.idr](../blob/master/src/Part2/Sec6_2_2.idr)  
 >_Source lhs program:_ [/src/Part2/Sec6_2_2.lhs](../blob/master/src/Part2/Sec6_2_2.lhs)
 
 Section 6.2.2. printf example vs Haskell
@@ -89,35 +89,35 @@ Trying to closely mimic Idris code does not go far because of how hard it is to 
 level strings. However the rest of the code is almost identical.
 
 ```Haskell
- {-# LANGUAGE  
-    TypeFamilies
-  , DataKinds
-  , GADTs
-  , UndecidableInstances
-  , TypeInType
- #-}
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# LANGUAGE  
+   TypeFamilies
+ , DataKinds
+ , GADTs
+ , UndecidableInstances
+ , TypeInType
+#-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec6_2_2 where
- import GHC.TypeLits
- import Data.Kind (Type)
- import Data.Proxy
+module Part2.Sec6_2_2 where
+import GHC.TypeLits
+import Data.Kind (Type)
+import Data.Proxy
 
- data Format = Number Format
-             | Str Format
-             | Lit Symbol Format
-             | End
+data Format = Number Format
+            | Str Format
+            | Lit Symbol Format
+            | End
 
- {- Interestingly, ghc compiles this without ' ticks 
-   PrintfType maps Format to a plain type like Int -> String -> String -}
- type family PrintfType (fmt :: Format) :: Type where
-   PrintfType ('Number fmt) = Int -> PrintfType fmt
-   PrintfType ('Str fmt) = String -> PrintfType fmt
-   PrintfType ('Lit str fmt) = PrintfType fmt
-   PrintfType 'End = String
- 
- testFmt :: PrintfType ('Number ('Lit " greetings for " ('Str 'End)))
- testFmt = undefined
+{- Interestingly, ghc compiles this without ' ticks 
+  PrintfType maps Format to a plain type like Int -> String -> String -}
+type family PrintfType (fmt :: Format) :: Type where
+  PrintfType ('Number fmt) = Int -> PrintfType fmt
+  PrintfType ('Str fmt) = String -> PrintfType fmt
+  PrintfType ('Lit str fmt) = PrintfType fmt
+  PrintfType 'End = String
+
+testFmt :: PrintfType ('Number ('Lit " greetings for " ('Str 'End)))
+testFmt = undefined
 ```
 
 ghci:
@@ -127,24 +127,24 @@ testFmt :: Int -> String -> String
 ```
 
 ```Haskell
- {- PrintfType is polymorphic on RHS, this GADT is polymorphic on LHS.
-    SFormat allows me to construct type safe printf expressions. 
-    GADT converts Format kind to Type -}
- data SFormat (fmt :: Format) where
-   SNum :: SFormat fmt -> SFormat ('Number fmt)
-   SStr :: SFormat fmt -> SFormat ('Str fmt)
-   SLit :: KnownSymbol str => Proxy str -> SFormat fmt -> SFormat ('Lit str fmt)
-   SEnd :: SFormat 'End
+{- PrintfType is polymorphic on RHS, this GADT is polymorphic on LHS.
+   SFormat allows me to construct type safe printf expressions. 
+   GADT converts Format kind to Type -}
+data SFormat (fmt :: Format) where
+  SNum :: SFormat fmt -> SFormat ('Number fmt)
+  SStr :: SFormat fmt -> SFormat ('Str fmt)
+  SLit :: KnownSymbol str => Proxy str -> SFormat fmt -> SFormat ('Lit str fmt)
+  SEnd :: SFormat 'End
 
- {- Almost identical to Idris except GADT is used to convert Format DataKind -}
- printfFmt ::  SFormat fmt -> String -> PrintfType fmt
- printfFmt (SNum fmt) acc = \i -> printfFmt fmt (acc ++ show i)
- printfFmt (SStr fmt) acc = \str -> printfFmt fmt (acc ++ str)
- printfFmt (SLit p fmt) acc = printfFmt fmt (acc ++ (symbolVal p))
- printfFmt SEnd acc = acc
+{- Almost identical to Idris except GADT is used to convert Format DataKind -}
+printfFmt ::  SFormat fmt -> String -> PrintfType fmt
+printfFmt (SNum fmt) acc = \i -> printfFmt fmt (acc ++ show i)
+printfFmt (SStr fmt) acc = \str -> printfFmt fmt (acc ++ str)
+printfFmt (SLit p fmt) acc = printfFmt fmt (acc ++ (symbolVal p))
+printfFmt SEnd acc = acc
 
- testSFmt = SNum (SLit (Proxy :: Proxy " greetings for ") (SStr SEnd))
- testGreetings = printfFmt testSFmt "" -- "" is empty acc
+testSFmt = SNum (SLit (Proxy :: Proxy " greetings for ") (SStr SEnd))
+testGreetings = printfFmt testSFmt "" -- "" is empty acc
 ```
 
 ghci output:

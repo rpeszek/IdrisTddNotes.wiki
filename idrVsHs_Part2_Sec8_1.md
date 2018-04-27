@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec8_1.idr](../blob/master/src/Part2/Sec8_1.lhs)  
+>_Source idr program:_  [/src/Part2/Sec8_1.idr](../blob/master/src/Part2/Sec8_1.idr)  
 >_Source lhs program:_ [/src/Part2/Sec8_1.lhs](../blob/master/src/Part2/Sec8_1.lhs)
 
 Section 8.1. Equality proofs vs Haskell
@@ -12,7 +12,8 @@ exactLength : (len : Nat) -> (input : Vect m a) -> Maybe (Vect len a)
 
 Idris code example
 ------------------
-[idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) reimplements `exactLength` using `DecEq` interface
+The following code matches section 8.1 in the book.
+`exactLength` is reimplemented in [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) using the `DecEq` interface.
   
 ```Idris
 module Part2.Sec8_1
@@ -94,9 +95,10 @@ exactLength {m} len input
                                     Just prf => rewrite prf in Just input  -- syntax from 8.2
 
 {- 
-Initial version from the book does not need rewrite, but it has number in scope (seems important, checkout 
-SameNat constructor) and is Nat sepecific, needing to have evidence of type being checked seems to 
-be related to some of the Haskell experience (see F2 type family and solutions to example 1 and 2). 
+`exactLength` implementation in the book (repeated below) does not need `rewrite` syntax.
+Maybe because it keeps nat value in scope (look at SameNat constructor) and is Nat sepecific. 
+The need to to have evidence of type/value being checked in scope seems to be important.
+This relates to some of my Haskell experience (see F2 type family and solutions to example 1 and 2). 
 -}
 
 data EqNat : (num1 : Nat) -> (num2 : Nat) -> Type where
@@ -148,70 +150,74 @@ allSameS a a a Refl3 = Refl3
 Compared to Haskell
 -------------------
 As before, I try to keep Haskell code very close to Idris. I am not using the `~` constraint. 
-I will think about mapping `~` in the future.
-This code uses `:~:` type equality defined in `Data.Type.Equality` 
+This code uses the explicit `:~:` type equality defined in `Data.Type.Equality` 
+In the future, I may decide to play with this code using `~`.
+
 
 ```Haskell
- {-# LANGUAGE 
-    GADTs
-    , DataKinds
-    , TypeOperators
-    , TypeFamilies
-    , PolyKinds 
- #-}
- {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# LANGUAGE 
+   GADTs
+   , DataKinds
+   , TypeOperators
+   , TypeFamilies
+   , PolyKinds 
+#-}
+{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
- module Part2.Sec8_1 where
- import Util.NonLitsNatAndVector (Vect(..), Nat(..), SNat(..), type (+), vlength)
- import Data.Type.Equality ((:~:)(Refl))
- 
- {- mimics concept of type level function in Idris-}
- type family F (a :: k1) :: k2 
+module Part2.Sec8_1 where
+import Util.NonLitsNatAndVector (Vect(..), Nat(..), SNat(..), type (+), vlength)
+import Data.Type.Equality ((:~:)(Refl))
 
- -- type family is a type level partial function so if x = y => f x = f y
- cong :: (x :~: y) -> F x :~: F y
- cong Refl = Refl 
- 
- checkEqNat :: SNat num1 -> SNat num2 -> Maybe (num1 :~: num2)
- checkEqNat SZ SZ = Just Refl
- checkEqNat SZ (SS k) = Nothing
- checkEqNat (SS k) (SZ) = Nothing
- checkEqNat (SS k) (SS j) = case checkEqNat k j of
-       Nothing -> Nothing
-       Just prf -> Just $ cong prf
- -- Note: SS :: SNat n -> SNat ('S n)
- type instance F n = 'S n
- 
- exactLength :: SNat len -> Vect m a -> Maybe (Vect len a) 
- exactLength len vect = case checkEqNat (vlength vect) len of
-         Nothing -> Nothing
-         Just (Refl) -> Just vect
- 
- {- exercise examples -}
- {- partial application on type level? -}
- type family F2 (a :: k1) (b:: k2 ):: k3 
- 
- {- I need z in scope for this to work -}
- cong2 :: z -> (x :~: y) -> F2 z x :~: F2 z y
- cong2 _ Refl = Refl 
- 
- same_cons :: x -> xs :~: ys -> x ': xs :~: x ': ys
- same_cons x prf = cong2 x prf
- type instance F2 x xs = x ': xs
- 
- {- again need value of at least one type in scope -}
- same_lists :: x -> x :~: y -> xs :~: ys -> (x ': xs) :~: (y ': ys) 
- same_lists x Refl = same_cons x
- 
- data ThreeEqual a b c where
-   Refl3 :: ThreeEqual a a a
- 
- allSameS :: SNat x -> SNat y -> SNat z -> ThreeEqual x y z -> ThreeEqual ('S x) ('S y) ('S z)
- allSameS _ _ _ Refl3 = Refl3
- 
- {- It is good to have evidence of just one -}
- allSameS2 :: SNat x -> ThreeEqual x y z -> ThreeEqual ('S x) ('S y) ('S z)
- allSameS2 _ Refl3 = Refl3
+{- mimics concept of type level function in Idris-}
+type family F (a :: k1) :: k2 
+
+-- type family is a type level partial function so if x = y => f x = f y
+cong :: (x :~: y) -> F x :~: F y
+cong Refl = Refl 
+
+checkEqNat :: SNat num1 -> SNat num2 -> Maybe (num1 :~: num2)
+checkEqNat SZ SZ = Just Refl
+checkEqNat SZ (SS k) = Nothing
+checkEqNat (SS k) (SZ) = Nothing
+checkEqNat (SS k) (SS j) = case checkEqNat k j of
+      Nothing -> Nothing
+      Just prf -> Just $ cong prf
+-- Note: SS :: SNat n -> SNat ('S n)
+type instance F n = 'S n
+
+exactLength :: SNat len -> Vect m a -> Maybe (Vect len a) 
+exactLength len vect = case checkEqNat (vlength vect) len of
+        Nothing -> Nothing
+        Just (Refl) -> Just vect
+
+{- exercise examples -}
+{- 
+ type level partial application would be nice! 
+ would make F2 redundant 
+-}
+type family F2 (a :: k1) (b:: k2 ):: k3 
+
+{- I need z in scope for this to work -}
+cong2 :: z -> (x :~: y) -> F2 z x :~: F2 z y
+cong2 _ Refl = Refl 
+
+same_cons :: x -> xs :~: ys -> x ': xs :~: x ': ys
+same_cons x prf = cong2 x prf
+type instance F2 x xs = x ': xs
+
+{- again need value of at least one type in scope -}
+same_lists :: x -> x :~: y -> xs :~: ys -> (x ': xs) :~: (y ': ys) 
+same_lists x Refl = same_cons x
+
+data ThreeEqual a b c where
+  Refl3 :: ThreeEqual a a a
+
+allSameS :: SNat x -> SNat y -> SNat z -> ThreeEqual x y z -> ThreeEqual ('S x) ('S y) ('S z)
+allSameS _ _ _ Refl3 = Refl3
+
+{- It is good to have evidence of just one -}
+allSameS2 :: SNat x -> ThreeEqual x y z -> ThreeEqual ('S x) ('S y) ('S z)
+allSameS2 _ Refl3 = Refl3
 ```
 
 Conclusions

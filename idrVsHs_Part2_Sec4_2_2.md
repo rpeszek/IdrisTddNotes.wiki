@@ -1,5 +1,5 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec4_2_2.idr](../blob/master/src/Part2/Sec4_2_2.lhs)  
+>_Source idr program:_  [/src/Part2/Sec4_2_2.idr](../blob/master/src/Part2/Sec4_2_2.idr)  
 >_Source lhs program:_ [/src/Part2/Sec4_2_2.lhs](../blob/master/src/Part2/Sec4_2_2.lhs)
 
 Section 4.2.2. More of Idris amazing code synthesis abilities vs Haskell
@@ -18,7 +18,9 @@ import Data.Vect
 2 case splits and Idris solution search works!
 -}
 zipV : Vect n a -> Vect n b -> Vect n (a,b)
-zipV [] [] = []
+zipV [] [] = [] 
+-- note this would also work (Idris, you figure it out!)
+-- zipV [] _ = []
 zipV (x :: xs) (y :: ys) = (x, y) :: zipV xs ys
 
 {-
@@ -43,7 +45,7 @@ Compared to Haskell
 -------------------
 
 ```Haskell
- module Part2.Sec4_2_2 where
+module Part2.Sec4_2_2 where
 ```
 
 As far as code generation goes, I think Haskell cannot compare here. 
