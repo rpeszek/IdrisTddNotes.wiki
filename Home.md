@@ -1,12 +1,13 @@
 # IdrisTddNotes
 
-Notes from reading [Type Driven Development with Idris](https://www.manning.com/books/type-driven-development-with-idris).   
-This Wiki contains test and example programs compiled to markdown.  
-
 _There is a small portion of Java developers who dream about programming in Scala.  
 There is a sizable portion of Scala developers who dream about programming in Haskell.  
 All Haskell programmers want to program in Idris._    
 ;) 
+
+Notes from reading [Type Driven Development with Idris](https://www.manning.com/books/type-driven-development-with-idris).   
+This Wiki contains test and example programs compiled to markdown.  
+
 
 __WORK IN PROGRESS__
 
@@ -15,11 +16,10 @@ My goal is to write Haskell code very closely mimicking Idris to see value added
 by dependent types.
 
 This comparison is somewhat unfair to Haskell as I am converting examples from a book
-about Idris and I try to keep Haskell code as close to Idris as possible. 
-Idris is playing on its own turf so to speak.
-
-The other reason for the unfairness is _a risky assumption_ that I know how Haskell :).
-Or know enough of it to make the comparison meaningful.
+about Idris and I try to keep Haskell code as close to Idris as possible.  
+Idris is playing on its own turf so to speak.  
+The other reasons for the unfairness is _a risky assumption_ that I know how to 'haskell' :),
+or that I know enough of it to make the comparison meaningful.
 
 
 TOC
@@ -36,11 +36,9 @@ __Part 2__
    * [idrVsHs_Part2_Sec5_3_3](idrVsHs_Part2_Sec5_3_3) - dependent pair as VectorUnknown in Haskell
    * [idrVsHs_Part2_Sec6_1_1](idrVsHs_Part2_Sec6_1_1) - type level functions vs type synonyms and type families in Haskell
    * [idrVsHs_Part2_Sec6_2_1](idrVsHs_Part2_Sec6_2_1) - multi-parameter adder example
-      - _I had to realign Nat from GHC.TypeLits using `(n - 1)` predecessor logic instead of
-        `(1 + n)` or `(n + 1)` for things to work.
-      - _type family solution did not work with GHC.TypeLits Nat but worked with 
-        redefined Nat (not literal)_
-      - I am slowly abandoning GHC.TypeLits [/src/Util/NonLitsNatAndVector](../blob/master/src/Util/NonLitsNatAndVector.hs)
+
+    I used `GHC.TypeLits` at the beginning but decided to abandon them from here on [/src/Util/NonLitsNatAndVector](../blob/master/src/Util/NonLitsNatAndVector.hs)
+    
    * [idrVsHs_Part2_Sec6_2_2](idrVsHs_Part2_Sec6_2_2) - typesafe printf
    * [idrVsHs_Part2_Sec6_3](idrVsHs_Part2_Sec6_3) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr).  `singletons` version is very similar [/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs).
    * [idrVsHs_Part2_Sec8_1](idrVsHs_Part2_Sec8_1) - simple equality proofs
