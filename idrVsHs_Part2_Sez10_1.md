@@ -1,6 +1,8 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec10_1.idr](../blob/master/src/Part2/Sec10_1.idr)  
->_Source lhs program:_ [/src/Part2/Secz10_1.lhs](../blob/master/src/Part2/Secz10_1.lhs)
+>_Source idr program:_  [/src/Part2/Sez10_1.idr](../blob/master/src/Part2/Sez10_1.idr)  
+>_Source lhs program:_ [/src/Part2/Sez10_1.lhs](../blob/master/src/Part2/Sez10_1.lhs)
+
+_using 'z' in the name to recover alphabetical sort of sections_
 
 Section 10.1 Idris `ListLast`, `SplitList`, `TakeN` views vs Haskell
 ====================================================================
@@ -18,8 +20,8 @@ My Haskell examples use `singletons`.
 Idris code example
 ------------------  
 ```Idris
-
-module Part2.Sec10_1 
+{- Sez10_1 instead of Sec10_1 to recover alphabetical sort -}
+module Part2.Sez10_1 
 
 %default total 
 
@@ -51,7 +53,7 @@ describeListEnd' input with (listLast input)
   describeListEnd' (xs ++ [x]) | (NonEmpty xs x)
           = "Non-empty, initial portion = " ++ show xs
 
-|||slow reverse
+|||slow reverse - ListLast view is rebuilt in each recursive step
 covering
 myReverse : List a -> List a
 myReverse input with (listLast input)
@@ -60,7 +62,7 @@ myReverse input with (listLast input)
 
 {- 
 idris repl:
-*Part2/Sec10_1> myReverse [5,2,7,1]
+*Part2/Sez10_1> myReverse [5,2,7,1]
 [1, 7, 2, 5] : List Integer
 -}
 
@@ -99,7 +101,7 @@ mergeSort input with (splitList input)
 
 {-
 idris repl: 
-*Part2/Sec10_1> mergeSort [5,2,7,1]
+*Part2/Sez10_1> mergeSort [5,2,7,1]
 [1, 2, 5, 7] : List Integer
 -}
 
@@ -123,7 +125,7 @@ groupByN n xs with (takeN n xs)
 
 {-
 idris repl:
-*Part2/Sec10_1> groupByN 3 [1..10]
+*Part2/Sez10_1> groupByN 3 [1..10]
 [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]] : List (List Integer)
 -}
 
@@ -136,11 +138,11 @@ halves list with (takeN ((length list) `div` 2) list)
    halves (half1 ++ half2) | (Exact half1) = (half1, half2)
 
 {-
-*Part2/Sec10_1> halves [1..10]
+*Part2/Sez10_1> halves [1..10]
 ([1, 2, 3, 4, 5], [6, 7, 8, 9, 10]) : (List Integer, List Integer)
-*Part2/Sec10_1> halves [1]
+*Part2/Sez10_1> halves [1]
 ([], [1]) : (List Integer, List Integer)
-*Part2/Sec10_1> the (List Integer, List Integer) (halves [])
+*Part2/Sez10_1> the (List Integer, List Integer) (halves [])
 ([], []) : (List Integer, List Integer)
 -} 
 ```
@@ -166,7 +168,7 @@ Compared to Haskell
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
-module Part2.Secz10_1 where
+module Part2.Sez10_1 where
 import Util.SingVector (Nat(..), type SNat, type Sing(..), integerToNat, natToInteger, sHalf)
 import Util.SingList (List(..), type Sing(..))
 import qualified Util.SingList as L
@@ -218,7 +220,7 @@ describeListNat = describeListEnd
 
 ghci
 ```
-*Part2.Secz10_1> describeListEnd test
+*Part2.Sez10_1> describeListEnd test
 "Non-empty, initial portion = LCons Z LNil"
 ```
 
@@ -226,12 +228,13 @@ Slow `reverse` example
 ----------------------
 
 ```Haskell
-myReverseHelper :: forall (xs :: List a) . ListLast xs -> Sing xs -> SomeSing (List a)
-myReverseHelper Empty _ = SomeSing SLNil 
-myReverseHelper (NonEmpty xs x) _ = SomeSing $ SLCons x xs 
+myReverseHelper :: forall (xs :: List a) . ListLast xs  -> SomeSing (List a)
+myReverseHelper Empty = SomeSing SLNil 
+myReverseHelper (NonEmpty xs x) = case myReverseHelper (listLast xs) of
+             SomeSing sres -> SomeSing $ SLCons x sres  
 
 myReverse :: (SingKind a) => List (Demote a) -> List (Demote a)
-myReverse list = case withSomeSing list (\xs ->  myReverseHelper (listLast xs) xs) of 
+myReverse list = case withSomeSing list (\xs ->  myReverseHelper (listLast xs)) of 
                    SomeSing res -> fromSing res
 
 testWithList :: [a] -> (a->b) -> (List b -> List c) -> (c->d) -> [d]
@@ -241,8 +244,8 @@ testWithList al fab flist fcd
 
 ghci
 ```
-*Part2.Secz10_1> testWithList [4,2,7,1] integerToNat myReverse natToInteger
-[1,4,2,7]
+*Part2.Sez10_1> testWithList [4,2,7,1] integerToNat myReverse natToInteger
+[1,7,2,4]
 ```
 
 Note, I have to use `SomeSing (List a)` as return type when defining 
@@ -298,7 +301,7 @@ splitListHelp _ items = SplitPair SLNil items
 
 ghci:
 ```
-*Part2.Secz10_1> testSplitList $ splitList $ s0 `SLCons` s0 `SLCons` s1 `SLCons` s1 `SLCons` SLNil
+*Part2.Sez10_1> testSplitList $ splitList $ s0 `SLCons` s0 `SLCons` s1 `SLCons` s1 `SLCons` SLNil
 [LCons Z (LCons Z LNil),LCons (S Z) (LCons (S Z) LNil)]
 ```
 
@@ -333,7 +336,7 @@ testSort = testWithList [4,2,5,1] integerToNat mergeSort natToInteger
 
 ghci
 ```
-*Part2.Secz10_1> testSort
+*Part2.Sez10_1> testSort
 [1,2,4,5]
 ```
 
@@ -389,7 +392,7 @@ testGroup = testWithList [1..10] integerToNat (groupByN (integerToNat 3)) (map n
 
 ghci:
 ```
-*Part2.Secz10_1> testGroup
+*Part2.Sez10_1> testGroup
 [[1,2,3],[4,5,6],[7,8,9],[10]]
 ```
 
@@ -410,10 +413,10 @@ testHalves =  let convert = map natToInteger . L.listToL
 
 ghci:
 ```
-*Part2.Secz10_1> testHalves [1..10]
+*Part2.Sez10_1> testHalves [1..10]
 MkMyPair [1,2,3,4,5] [6,7,8,9,10]
-*Part2.Secz10_1> testHalves [1]
+*Part2.Sez10_1> testHalves [1]
 MkMyPair [] [1]
-*Part2.Secz10_1> testHalves []
+*Part2.Sez10_1> testHalves []
 MkMyPair [] []
 ```

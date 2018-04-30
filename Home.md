@@ -42,7 +42,6 @@ __Part 2__
    * [idrVsHs_Part2_Sec6_2_2](idrVsHs_Part2_Sec6_2_2) - typesafe printf
    * [idrVsHs_Part2_Sec6_3](idrVsHs_Part2_Sec6_3) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr).  `singletons` version is very similar [/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs).
    * [idrVsHs_Part2_Sec8_1](idrVsHs_Part2_Sec8_1) - simple equality proofs
-   * I failed to do meaningful job converting reverse Vector example form Section 8.2
    * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5) - `+` theorems and vector append with reversed signature
    * [idrVsHs_Part2_Sec8_2z](idrVsHs_Part2_Sec8_2z) - vector `reverse` example 
    
@@ -52,7 +51,7 @@ __Part 2__
    * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) - type safe `elem` functions
    * [idrVsHs_Part2_Sec9_2](idrVsHs_Part2_Sec9_2) - hangman game 
    * [idrVsHs_Part2_Secz10_1](idrVsHs_Part2_Secz10_1) - `ListLast`, `SplitList` view, `reverse`, `mergeSort`, `TakeN` examples
-
+   * [idrVsHs_Part2_Secz10_2a](idrVsHs_Part2_Secz10_2a) - myReverse using SnocList GADT - cannot figure out how to match linear cost of Idris code
 
 Idris goodness 
 --------------
