@@ -15,10 +15,14 @@ Idris code example
 
 module Part2.Sez10_2a
 
+%default total 
+
+public export
 data SnocList : List a -> Type where
      Empty : SnocList []
      Snoc : (rec : SnocList xs) -> SnocList (xs ++ [x])
 
+export
 snocList : (xs : List a) -> SnocList xs
 
 snocListHelp : (snoc : SnocList input) -> (rest : List a) ->
@@ -30,6 +34,7 @@ snocListHelp {input} snoc (x :: xs) = rewrite appendAssociative input [x] xs in
 snocList xs = snocListHelp Empty xs
 
 ||| reverse based on SnocList view, implementation that avoids using Helper function
+export
 myReverse : List a -> List a
 -- with argument is not recreated in recursive step
 myReverse input with (snocList input)
@@ -56,28 +61,25 @@ A straightforward conversion of Idris code has quadratic cost (Idris code has li
 
 ```Haskell
 {-# LANGUAGE 
-   TemplateHaskell
-   , TypeOperators
+   TypeOperators
    , GADTs
    , TypeFamilies
    , DataKinds
    , PolyKinds
-   , KindSignatures
-   , EmptyCase
-   , RankNTypes
-   , LambdaCase
    , ScopedTypeVariables 
-   , FlexibleContexts
+   -- , KindSignatures
+   -- , FlexibleContexts
+   -- , FlexibleInstances
+   -- , TypeInType
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
 module Part2.Sez10_2a where
 import Data.Type.Equality
-import Util.SingVector (Nat(..), type SNat, type Sing(..), integerToNat, natToInteger, sHalf)
+import Util.SingVector (Nat(..), type SNat, type Sing(..), integerToNat, natToInteger)
 import Util.SingList (List(..), type Sing(..))
 import qualified Util.SingList as L
 import Data.Singletons
-import Part2.Sez10_1 (testWithList)
 
 data SnocList (xs :: List a) where
    Empty :: SnocList 'LNil
@@ -93,9 +95,9 @@ snocListHelp input snoc (SLCons x xs)
 ```
 
 Similarly to Idris ghc needs `appendNilRightNeutral` and `appendAssociative` theorems to compile.
-However `snocListHelp` `input` argument is no longer implicit and results in 
+However `snocListHelp` `input` argument is no longer implicit `{input}` and results in 
 one `sAppend` call at each recursive step.
-This is quadratic cost, ouch!  The only reason why we cary `input` around is to use it as an argument
+This becomes quadratic complexity, ouch!  The only reason why we cary `input` around is to use it as an argument
 to proofs of `appendNilRightNeutral` and `appendAssociative`.
 This is a type level aspect that Idris appears to handle without runtime cost!   
 TODO - think about it more!
@@ -130,4 +132,37 @@ myReverse list = case withSomeSing list (\xs ->  myReverseSing xs) of
 ```
 *Part2.Sez10_2a> testWithList [4,2,7,1] integerToNat myReverse natToInteger
 [1,7,2,4]
+```
+
+Liner solution attempt using ISing
+----------------------------------
+The idea is to move the cost of carrying around `input` to type class constraints 
+
+```Haskell
+snocListHelp' :: forall (input :: List a) (rest :: List a) . 
+                 SingI input =>  SnocList input -> Sing rest -> SnocList (L.Append input rest)
+snocListHelp' snoc SLNil = case sym (appendNilRightNeutral (sing :: Sing input)) of Refl -> snoc
+snocListHelp' snoc (SLCons x xs) 
+      = case sym (appendAssociative (sing :: Sing input) (L.sOneElem x) xs) of
+           Refl ->  undefined -- snocListHelp' (Snoc snoc x) xs 
+```
+
+To compile commented out code I need to tell GHC that `L.Append list ('LCons x 'LNil)` has SingI instance.  
+I can, and have, derived this:
+
+```
+instance forall a (n1 :: a) (n2 :: List a). (SingI n1, SingI n2) => SingI ('LCons n1 n2) where
+   sing = undefined
+```
+but GHC 8.2.2 does not allow me to express this (assuming some additional pragmas):
+```
+instance forall a (x :: a) (list :: List a). (SingI list, SingI x) => SingI (L.Append list ('LCons x 'LNil)) where 
+   sing = undefined
+```
+ghc error:
+```
+   • Illegal type synonym family application in instance:
+        L.Append list ('LCons x 'LNil)
+   • In the instance declaration for
+        ‘SingI (L.Append list ( 'LCons x  'LNil))’
 ```

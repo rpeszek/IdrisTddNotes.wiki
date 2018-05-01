@@ -12,7 +12,7 @@ This Wiki contains test and example programs compiled to markdown.
 __WORK IN PROGRESS__
 
 These notes compare Idris code in the book against Haskell.
-My goal is to write Haskell code very closely mimicking Idris to see value added
+My goal is to write Haskell code very closely mimicking Idris to see the value added
 by dependent types.
 
 This comparison is somewhat unfair to Haskell as I am converting examples from a book
@@ -50,8 +50,9 @@ __Part 2__
    * [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) - Dec/DecEq using `Nat` and `MyPair`, `exactLength` example
    * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) - type safe `elem` functions
    * [idrVsHs_Part2_Sec9_2](idrVsHs_Part2_Sec9_2) - hangman game 
-   * [idrVsHs_Part2_Secz10_1](idrVsHs_Part2_Secz10_1) - `ListLast`, `SplitList` view, `reverse`, `mergeSort`, `TakeN` examples
-   * [idrVsHs_Part2_Secz10_2a](idrVsHs_Part2_Secz10_2a) - myReverse using SnocList GADT - cannot figure out how to match linear cost of Idris code
+   * [idrVsHs_Part2_Sez10_1](idrVsHs_Part2_Sez10_1) - `ListLast`, `SplitList`, `TakeN` views, `reverse`, `mergeSort`, `groupByN`, and `halves` examples
+   * [idrVsHs_Part2_Sez10_2a](idrVsHs_Part2_Sez10_2a) - `reverse` using `SnocList` GADT - seems impossible to match linear cost of Idris code!
+   * [idrVsHs_Part2_Sez10_2b](idrVsHs_Part2_Sez10_2b) - `isSuffix` using `SnocList` GADT 
 
 Idris goodness 
 --------------
@@ -65,6 +66,9 @@ Idris goodness
  * dependent pairs
      - [Sec5_3_3.idr](../blob/master/src/Part2/Sec5_3_3.idr)
  * pattern match informed by views
+     - [idrVsHs_Part2_Sez10_1](idrVsHs_Part2_Sez10_1) and other in Sec10
+ * views result in faster performance
+     - [idrVsHs_Part2_Sez10_2a](idrVsHs_Part2_Sez10_2a)
 
 
 Some interesting links
@@ -82,7 +86,7 @@ Currently using ghc 8.2.2 and Idris 1.2.0
 __FYI about stack/ghc__
 To play with newer version of TypeLits and `singletons` I have upped ghc/stack to 
 lts-11.5 / 8.2.2.  This is known to be a problem for older version of stack. 
-If your stack come with ghc distribution, stack update may not work.
+If your stack came with ghc distribution, stack update may not work.
 I had to delete stack symbolic link in /usr/local/bin and reinstall it.
 
 __Idris instructions__
