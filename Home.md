@@ -54,6 +54,11 @@ __Part 2__
    * [idrVsHs_Part2_Sez10_2a](idrVsHs_Part2_Sez10_2a) - `reverse` using `SnocList` GADT - seems impossible to match linear cost of Idris code!
    * [idrVsHs_Part2_Sez10_2b](idrVsHs_Part2_Sez10_2b) - `isSuffix` using `SnocList` GADT 
 
+    [Sez10_2e.idr](../blob/master/src/Part2/Sez10_2e.idr) (Exercises from 10.2) use advanced views
+    and have linear cost. I can only see slower Haskell representations of these.
+
+   * [idrVsHs_Part2_Sez10_3](idrVsHs_Part2_Sez10_3) - poor attempt to mimic `ShapeView` API  
+
 Idris goodness 
 --------------
 (TODO)  
