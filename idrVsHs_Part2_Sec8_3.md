@@ -49,8 +49,8 @@ firstUnequal contra Refl = contra Refl
 Compared to Haskell
 -------------------
 I currently have 2 implementations of `Nat` and `Vect`
- * by hand `Util.NonLitsNatAndVector`
- * partially using `singletons` `Util.SingVector`
+ * by hand `Data.CodedByHand`
+ * partially using `singletons` `Data.SingBased`
 
 Both are equivalent, moving forward, I will focus on the second
 
@@ -75,7 +75,7 @@ module Part2.Sec8_3 where
 import Data.Type.Equality
 import Data.Kind (Type)
 import Data.Void
-import Util.SingVector (Nat(..), Vect(..), SVect(..), vlength, type SNat, type Sing(..))
+import Data.SingBased (Nat(..), Vect(..), SVect(..), vlength, type SNat, type Sing(..))
 import Data.Singletons
 import Data.Singletons.TH
 import Data.Bifunctor
@@ -147,8 +147,8 @@ exactLength len vect = case decEq (vlength vect) len of
 
 ghci:
 ```
-*Part2.Sec8_3> exactLength (SS SZ) $ "t" :::  Nil
-Just ("t" ::: Nil)
+*Part2.Sec8_3> exactLength (SS SZ) $ "t" :::  VNil
+Just ("t" ::: VNil)
 ```
 
 

@@ -80,7 +80,7 @@ import Data.Singletons
 import Data.Singletons.TH
 import Data.Kind (Type)
 import Data.Singletons.SuppressUnusedWarnings
-import Util.SingVector
+import Data.SingBased
 
 $(singletons [d|
   data Shape a = MkTriangle a a
