@@ -59,6 +59,16 @@ __Part 2__
 
    * [idrVsHs_Part2_Sez10_3](idrVsHs_Part2_Sez10_3) - poor attempt to mimic `ShapeView` API  
 
+__Part 3__
+
+TODO 
+
+__Play__  
+
+Set of notes and my own experiments.
+
+* [FunctorLaws](../blob/master/src/Play/FunctorLaws.idr) - Functor Laws. Proofs for Maybe and List in Idris
+
 Idris goodness 
 --------------
 (TODO)  
