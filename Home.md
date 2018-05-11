@@ -66,9 +66,9 @@ TODO
 
 __Play__  
 
-Set of notes and my own experiments.
+Set of notes and not book related experiments.
 
-* [FunctorLaws](../blob/master/src/Play/FunctorLaws.idr) - Functor Laws. Proofs for Maybe and List in Idris
+* [idrVsHs_Play_FunctorLaws](idrVsHs_Play_FunctorLaws) - Functor Laws. Proofs for Maybe and List in Idris and Haskell
 
 Idris goodness 
 --------------
