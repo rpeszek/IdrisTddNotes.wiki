@@ -52,7 +52,8 @@ __Part 2__
    * [idrVsHs_Part2_Sec9_2](idrVsHs_Part2_Sec9_2) - hangman game 
    * [idrVsHs_Part2_Sez10_1](idrVsHs_Part2_Sez10_1) - `ListLast`, `SplitList`, `TakeN` views, `reverse`, `mergeSort`, `groupByN`, and `halves` examples
    * [idrVsHs_Part2_Sez10_2a](idrVsHs_Part2_Sez10_2a) - `reverse` using `SnocList` GADT - seems impossible to match linear cost of Idris code!
-       - Additional module [Part2.Sez10_2aVect.hs](../blob/master/src/Part2/Sez10_2aVect.hs) implements `reverse` `Vect n a` with `SnocVect`. I had to use `:~~:` instead of `:~:` as type equality.  I failed to produce linear cost algorithm as well.
+       - [Part2.Sez10_2aVect.hs](../blob/master/src/Part2/Sez10_2aVect.hs) implements `reverse` `Vect n a` with `SnocVect` mimicking the type level code for list. I had to use `:~~:` instead of `:~:` as type equality.  This is not a linear cost algorithm.
+       - [Part2.Sez10_2aVect2.hs](../blob/master/src/Part2/Sez10_2aVect2.hs) implements a more straightforward `SnocVect` and `reverse` and has linear cost. No `SVect`, `VAppend` type families, etc are used. 
    * [idrVsHs_Part2_Sez10_2b](idrVsHs_Part2_Sez10_2b) - `isSuffix` using `SnocList` GADT 
 
     [Sez10_2e.idr](../blob/master/src/Part2/Sez10_2e.idr) (Exercises from 10.2) use advanced views
