@@ -63,7 +63,10 @@ __Part 2__
 
 __Part 3__
 
-TODO 
+   * [Sec14a_DoorJam](../blob/master/src/Part3/Sec14a_DoorJam.idr) - I have skipped converting 'Door' state machine example to Haskell.
+   * [drVsHs_Part3_Sec14b_ATM] - ATM protocol converted to Haskell. This program implements 
+     the very interesting and powerful monad-like DSL with safe state transitions. Unfortunately,
+     I had to use `unsafeCoerce` converting the `>>=` to IO. 
 
 __Play__  
 
