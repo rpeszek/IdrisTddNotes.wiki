@@ -50,7 +50,8 @@ __Part 2__
    * [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) - Dec/DecEq using `Nat` and `MyPair`, `exactLength` example
    * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) - type safe `elem` functions
    * [idrVsHs_Part2_Sec9_2](idrVsHs_Part2_Sec9_2) - hangman game 
-   * [idrVsHs_Part2_Sez10_1](idrVsHs_Part2_Sez10_1) - `ListLast`, `SplitList`, `TakeN` views, `reverse`, `mergeSort`, `groupByN`, and `halves` examples
+   * [idrVsHs_Part2_Sez10_1](idrVsHs_Part2_Sez10_1) - `ListLast`, `SplitList`, `TakeN` views, `reverse`, `mergeSort`, `groupByN`, and `halves` examples. This note also uses ``-XViewPatterns`
+    which is similar to Idris' `with`. I am not using it elsewhere because it does not play well with `-fwarn-incomplete-patterns`.
    * [idrVsHs_Part2_Sez10_2a](idrVsHs_Part2_Sez10_2a) - `reverse` using `SnocList` GADT - seems impossible to match linear cost of Idris code!
        - [Part2.Sez10_2aVect.hs](../blob/master/src/Part2/Sez10_2aVect.hs) implements `reverse` `Vect n a` with `SnocVect` mimicking the type level code for list. I had to use `:~~:` instead of `:~:` as type equality.  This is not a linear cost algorithm.
        - [Part2.Sez10_2aVect2.hs](../blob/master/src/Part2/Sez10_2aVect2.hs) implements a more straightforward `SnocVect` and `reverse` and has linear cost. No `SVect`, `VAppend` type families, etc are used. 
