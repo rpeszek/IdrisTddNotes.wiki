@@ -75,7 +75,7 @@ module Part2.Sec8_3 where
 import Data.Type.Equality
 import Data.Kind (Type)
 import Data.Void
-import Data.SingBased (Nat(..), Vect(..), SVect(..), vlength, type SNat, type Sing(..))
+import Data.SingBased (Nat(..), Vect(..), vlength, type SNat, type Sing(..))
 import Data.Singletons
 import Data.Singletons.TH
 import Data.Bifunctor

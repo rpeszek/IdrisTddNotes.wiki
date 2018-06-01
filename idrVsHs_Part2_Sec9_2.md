@@ -161,7 +161,7 @@ data WordState  (guesses_remaining :: Nat) (letters :: Nat) where
                Sing guesses_remaining -> 
                Sing letters ->
                String ->
-               SVect xs ->
+               Sing xs ->
                WordState guesses_remaining letters
 
 data Finished where
