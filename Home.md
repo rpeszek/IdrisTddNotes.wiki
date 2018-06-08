@@ -68,6 +68,8 @@ __Part 3__
    * [drVsHs_Part3_Sec14b_ATM] - ATM protocol converted to Haskell. This program implements 
      the very interesting and powerful monad-like DSL with safe state transitions. Unfortunately,
      I had to use `unsafeCoerce` converting the `>>=` to IO. 
+   * [drVsHs_Part3_Sec15a_ProcessLib] - Dependently typed concurrent protocol library. 
+        - Concurrent programming is very error prone. I suffered quite a bit implementing version of Idris primitives [here](https://github.com/rpeszek/IdrisTddNotes/blob/master/src/Control/Concurrent/Primitives.hs) 
 
 __Play__  
 

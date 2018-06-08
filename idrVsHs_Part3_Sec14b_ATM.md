@@ -2,7 +2,7 @@
 >_Source idr program:_  [/src/Part3/Sec14b_ATM.idr](../blob/master/src/Part3/Sec14b_ATM.idr)  
 >_Source lhs program:_ [/src/Part3/Sec14b_ATM.lhs](../blob/master/src/Part3/Sec14b_ATM.lhs)
 
-Sections 14.2 Type Safe ATM protocol example vs Haskell
+Section 14.2 Type Safe ATM protocol example vs Haskell
 =======================================================
 This program is about converting a powerful dependently typed 
 state machine pattern to Haskell. The pattern is about defining 
