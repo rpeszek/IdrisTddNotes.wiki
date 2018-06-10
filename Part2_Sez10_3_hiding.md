@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sez10_3.idr](../blob/master/src/Part2/Sez10_3.idr)  
->_Source lhs program:_ [/src/Part2/Sez10_3.lhs](../blob/master/src/Part2/Sez10_3.lhs)
+>_Source idr program:_  [/src/Part2/Sez10_3_hiding.idr](../blob/master/src/Part2/Sez10_3_hiding.idr)  
+>_Source lhs program:_ [/src/Part2/Sez10_3_hiding.lhs](../blob/master/src/Part2/Sez10_3_hiding.lhs)
 
 Sections 10.3 View APIs. ShapeView example vs Haskell
 =====================================================
@@ -11,7 +11,7 @@ Idris code example
 ------------------  
 ```Idris
 
-module Part2.Sez10_3
+module Part2.Sez10_3_hiding
 
 
 export
@@ -49,7 +49,7 @@ area s with (shapeView s)
   area (circle radius) | SCircle = pi * radius * radius
 
 {-
-*Part2/Sez10_3> area (circle 1)
+*Part2/Sez10_3_hiding> area (circle 1)
 3.141592653589793 : Double
 -}
 ```
@@ -75,7 +75,7 @@ I am using manually defined fractional type `Frac` in place of language build `D
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
 
-module Part2.Sez10_3 where
+module Part2.Sez10_3_hiding where
 import Data.Singletons
 import Data.Singletons.TH
 import Data.Kind (Type)
@@ -111,11 +111,11 @@ sF1 = SMkFrac s1 s1 -- `1' as `Sing frac`
 
 ghci:
 ```
-*Part2.Sez10_3> :t sF1
+*Part2.Sez10_3_hiding> :t sF1
 sF1 :: Sing ('MkFrac ('S 'Z) ('S 'Z))
 ```
 
-Unfortunately, ShapeView that would be useful in pattern matching is completely isomorphic to `SShape` 
+Interstingly, ShapeView is completely isomorphic to singletons generated `SShape` 
 
 ```Haskell
 data ShapeView (s :: Shape a) where
@@ -130,6 +130,7 @@ shapeView (SMkCircle a) = SvCircle a
 ```
 
 so using the `ShapeView` is redundant to the constructs already defined in `singletons`
+(and Instead of `SomeSing Frac` I am using the isomorphic `Frac` directly)
 
 ```Haskell
 approxPi = MkFrac (integerToNat 22) (integerToNat 7)
@@ -151,10 +152,9 @@ area' s = case s of
 
 ghci:
 ```
-*Part2.Sez10_3> showFrac $ area' (sCircle sF1)
+*Part2.Sez10_3_hiding> showFrac $ area' (sCircle sF1)
 "22/7"
-*Part2.Sez10_3> showFrac $ area' (sRectangle sF1 sF1)
+*Part2.Sez10_3_hiding> showFrac $ area' (sRectangle sF1 sF1)
 "1/1"
 ```
 
-Also note that instead of `SomeSing Frac` I am using the isomorphic `Frac` directly.

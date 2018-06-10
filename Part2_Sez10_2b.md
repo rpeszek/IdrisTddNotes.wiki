@@ -10,7 +10,7 @@ Idris code example
 ```Idris
 
 module Part2.Sez10_2b
-import Part2.Sez10_2a
+import Part2.Sez10_2a_snoc
 
 %default total 
 
@@ -56,7 +56,7 @@ import Data.SingBased.Nat (Nat(..), type SNat, type Sing(..), integerToNat, natT
 import Data.SingBased.List (List(..), type Sing(..))
 import qualified Data.SingBased.List as L
 import Data.Singletons
-import Part2.Sez10_2a (SnocList(..), snocList)
+import Part2.Sez10_2a_snoc (SnocList(..), snocList)
 ```
 
 I am taking a shortcut and use `Eq (Demote a)` (maybe not that bad?)

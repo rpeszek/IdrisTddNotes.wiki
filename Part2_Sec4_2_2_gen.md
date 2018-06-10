@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec4_2_2.idr](../blob/master/src/Part2/Sec4_2_2.idr)  
->_Source lhs program:_ [/src/Part2/Sec4_2_2.lhs](../blob/master/src/Part2/Sec4_2_2.lhs)
+>_Source idr program:_  [/src/Part2/Sec4_2_2_gen.idr](../blob/master/src/Part2/Sec4_2_2_gen.idr)  
+>_Source lhs program:_ [/src/Part2/Sec4_2_2_gen.lhs](../blob/master/src/Part2/Sec4_2_2_gen.lhs)
 
 Section 4.2.2. More of Idris amazing code synthesis abilities vs Haskell
 ========================================================================
@@ -11,7 +11,7 @@ Idris code example
 {-
 Couple of interesting cases where Idris code generation just shines
 -}
-module Part2.Sec4_2_2
+module Part2.Sec4_2_2_gen
 import Data.Vect
 
 {-
@@ -45,7 +45,7 @@ Compared to Haskell
 -------------------
 
 ```Haskell
-module Part2.Sec4_2_2 where
+module Part2.Sec4_2_2_gen where
 ```
 
 As far as code generation goes, I think Haskell cannot compare here. 

@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_2_2.idr](../blob/master/src/Part2/Sec6_2_2.idr)  
->_Source lhs program:_ [/src/Part2/Sec6_2_2.lhs](../blob/master/src/Part2/Sec6_2_2.lhs)
+>_Source idr program:_  [/src/Part2/Sec6_2_2_printf.idr](../blob/master/src/Part2/Sec6_2_2_printf.idr)  
+>_Source lhs program:_ [/src/Part2/Sec6_2_2_printf.lhs](../blob/master/src/Part2/Sec6_2_2_printf.lhs)
 
 Section 6.2.2. printf example vs Haskell
 ========================================
@@ -16,7 +16,7 @@ Code:
 
 ```Idris
 {- Copied straight from the book -}
-module Part2.Sec6_2_2
+module Part2.Sec6_2_2_printf
 
 {- This one is like recursive enumeration -}
 data Format = Number Format
@@ -83,7 +83,7 @@ https://www.reddit.com/r/haskell/comments/41ek0f/idris_compile_checked_printf_po
 It is not exactly the same thing but this library is neat:  
 http://hackage.haskell.org/package/formatting
 
-__Solution using limited string literal__
+__Solution with some literal strings__
 
 Trying to closely mimic Idris code does not go far because of how hard it is to work with type 
 level strings. However the rest of the code is almost identical.
@@ -93,12 +93,11 @@ level strings. However the rest of the code is almost identical.
    TypeFamilies
  , DataKinds
  , GADTs
- , UndecidableInstances
- , TypeInType
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec6_2_2 where
+module Part2.Sec6_2_2_printf where
 import GHC.TypeLits
 import Data.Kind (Type)
 import Data.Proxy
@@ -108,7 +107,7 @@ data Format = Number Format
             | Lit Symbol Format
             | End
 
-{- Interestingly, ghc compiles this without ' ticks 
+{- ghc compiles this without ' ticks 
   PrintfType maps Format to a plain type like Int -> String -> String -}
 type family PrintfType (fmt :: Format) :: Type where
   PrintfType ('Number fmt) = Int -> PrintfType fmt
@@ -122,7 +121,7 @@ testFmt = undefined
 
 ghci:
 ```
-*Part2.Sec6_2_2> :t testFmt
+*Part2.Sec6_2_2_printf> :t testFmt
 testFmt :: Int -> String -> String
 ```
 
@@ -149,10 +148,10 @@ testGreetings = printfFmt testSFmt "" -- "" is empty acc
 
 ghci output:
 ```
-*Part2.Sec6_2_2> :t testSFmt
+*Part2.Sec6_2_2_printf> :t testSFmt
 testSFmt :: SFormat ('Number ('Lit " greetings for " ('Str 'End)))
-*Part2.Sec6_2_2> :t testGreetings
+*Part2.Sec6_2_2_printf> :t testGreetings
 testGreetings :: Int -> String -> String
-*Part2.Sec6_2_2> testGreetings 1000 "You"
+*Part2.Sec6_2_2_printf> testGreetings 1000 "You"
 "1000 greetings for You"
 ```

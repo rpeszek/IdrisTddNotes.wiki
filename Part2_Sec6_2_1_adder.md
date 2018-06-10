@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_2_1.idr](../blob/master/src/Part2/Sec6_2_1.idr)  
->_Source lhs program:_ [/src/Part2/Sec6_2_1.lhs](../blob/master/src/Part2/Sec6_2_1.lhs)
+>_Source idr program:_  [/src/Part2/Sec6_2_1_adder.idr](../blob/master/src/Part2/Sec6_2_1_adder.idr)  
+>_Source lhs program:_ [/src/Part2/Sec6_2_1_adder.lhs](../blob/master/src/Part2/Sec6_2_1_adder.lhs)
 
 Section 6.2.1. adder example vs Haskell
 =======================================
@@ -9,7 +9,7 @@ Type safe method with variable number of input params in Idris and Haskell.
 Idris code example
 ------------------  
 ```Idris
-module Part2.Sec6_2_1
+module Part2.Sec6_2_1_adder
 
 {- 
 Think of this type as type level function 
@@ -48,11 +48,11 @@ Compared to Haskell
    , UndecidableInstances
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec6_2_1 where
+module Part2.Sec6_2_1_adder where
 import Data.Kind (Type)
 import GHC.TypeLits
-import Data.Proxy
 ```
 
 __GADT solution__  
@@ -96,7 +96,7 @@ test = resolveAdder (createAdder sTwo 0) (3 ::: 2 ::: VNil)
 
 this seems type safe and works. The error message on type mismatch is interesting:
 ```
-*Part2.Sec6_2_1>  resolveAdder (createAdder sTwo 0) (3 ::: 2 ::: 1 ::: VNil) 
+*Part2.Sec6_2_1_adder>  resolveAdder (createAdder sTwo 0) (3 ::: 2 ::: 1 ::: VNil) 
 <interactive>:110:15: error:
     Variable not in scope:
       createAdder :: SNat 2 -> Integer -> AdderGadt 3
@@ -109,7 +109,7 @@ a successor `1 + n` or `n + 1` to avoid errors like the following (for `1 + n`)
  Could not deduce: n2 ~ n1
   from the context: n ~ (1 + n1)
 ```
-These errors could be fixable, but using `n - 1' approach seems simpler.
+These errors could be fixable by writing theorems about `GHC.TypeLits.Nat` (see below), but using `n - 1' approach seems simpler.
 
 
 __Type family solution (first attempt)__   
@@ -127,7 +127,7 @@ adder :: SNat n -> Int -> AdderType n
 adder SZ acc = acc
 adder (SS k) acc = \nextArg -> adder k (nextArg + acc)
 ```
-result is compilation error (ghc 8.0.2)
+result is compilation error (ghc 8.2.2)
 ```
 • Couldn't match expected type ‘AdderType n’
                   with actual type ‘Int -> AdderType (n - 1)’
@@ -160,9 +160,9 @@ test' = adder' sTwo' 0 3 2
 
 ghci output:
 ```
-*Part2.Sec6_2_1> test'
+*Part2.Sec6_2_1_adder> test'
 5
-*Part2.Sec6_2_1> adder sTwo' 0 3 2 1
+*Part2.Sec6_2_1_adder> adder sTwo' 0 3 2 1
 
 <interactive>:132:1: error:
     • Couldn't match type ‘Int’ with ‘Integer -> t’
@@ -180,7 +180,9 @@ Conclusions
 -----------
 I am finding that using GHC.TypeLits Nat is a bit of a struggle.  I often get errors like 
 Couldn't match type ‘n’ with ‘(n + 1) - 1’.  Using constraints like 
-`n ~ ((n + 1) - 1)` does not always help (see note [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5)). To move forward I created
-Data.CodedByHand.hs.
+`n ~ ((n + 1) - 1)` does not always help (see note [Part2_Sec8_2_5_vappd](Part2_Sec8_2_5_vappd)).  
+I still think that most of these issues could be resolved by writing theorems about GHC.TypeLits Nat.
+Theorems similar to 'plus commutes' from (future) Sec 8.2.  
+To move forward I created 'Data.CodedByHand.hs'.
 
 I like Idris more and more!

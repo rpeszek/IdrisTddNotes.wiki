@@ -78,6 +78,7 @@ Compared to Haskell
  , ScopedTypeVariables
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 ```
 
 ```Haskell
@@ -181,4 +182,4 @@ testBad = valToString2' STrue (MkStr2 "Test")
 Conclusions
 -----------
 Idris dependent types are NICE!!! 
-Compared to Haskell, this type of code is much simpler and has much less boiler plate in Idris.
+Compared to Haskell, this type of code is much simpler and has much less boiler plate.

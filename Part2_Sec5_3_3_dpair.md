@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec5_3_3.idr](../blob/master/src/Part2/Sec5_3_3.idr)  
->_Source lhs program:_ [/src/Part2/Sec5_3_3.lhs](../blob/master/src/Part2/Sec5_3_3.lhs)
+>_Source idr program:_  [/src/Part2/Sec5_3_3_dpair.idr](../blob/master/src/Part2/Sec5_3_3_dpair.idr)  
+>_Source lhs program:_ [/src/Part2/Sec5_3_3_dpair.lhs](../blob/master/src/Part2/Sec5_3_3_dpair.lhs)
 
 Section 5.3.3. Dependent Pair vs Haskell
 ========================================
@@ -8,7 +8,7 @@ Section 5.3.3. Dependent Pair vs Haskell
 Idris code example
 ------------------  
 ```Idris
-module Part2.Sec5_3_3
+module Part2.Sec5_3_3_dpair
 import Data.Vect
 
 {-
@@ -45,17 +45,17 @@ This follows the idea from 5.3.2 and naming convention from the book so instead 
    , RankNTypes
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec5_3_3 where
+module Part2.Sec5_3_3_dpair where
 import GHC.TypeLits
-import Part2.Sec3_2_3 (Vect(..))
-import Data.Proxy
+import Part2.Sec3_2_3_gen (Vect(..))
 
 {-| 
- Provides link between Nat types and values. Often called Natty.
+ Provides link between Nat types and values. Often called Natty ('singletons' also calls it 'Sing n'.
  SNat allows to lift from value n to type n. And provides run time reflexion.
  Note: using predecessor (n - 1) instead of (1 + n) seems, in some cases, 
- to work better see Part2.Sec6_2_1 
+ to work better see Part2.Sec6_2_1_adder 
 -}
 data SNat (n :: Nat) where
  SZ :: SNat 0
@@ -79,15 +79,12 @@ listToVect (x : xs) =
 
 ghci:
 ```
-*Part2.Sec5_3_3> listToVect [1,2,3]
+*Part2.Sec5_3_3_dpair> listToVect [1,2,3]
 MkVect (SS (SS (SS SZ))) (1 ::: (2 ::: (3 ::: VNil)))
-*Part2.Sec5_3_3> 
+*Part2.Sec5_3_3_dpair> 
 ```
-There is also a CPS approach, `singletons` library uses it, (it uses `RankNTypes`).  
-GHC.TypeLits are not the easiest to use here.  See `withNat`, `withSomeNat`,
-`withSomeVect` in 
-[/src/Util/NonLitsNatAndVector.hs](../blob/master/src/Util/NonLitsNatAndVector.hs)  
-These approaches are equivalent to:
+There is also a CPS approach, `singletons` library uses it, (it uses `RankNTypes`).
+For `Vect` type I can define:
 
 ```Haskell
 withVectUnknown :: VectUnknown a -> (forall n . SNat n -> Vect n a -> r) -> r
@@ -99,8 +96,11 @@ withListAsVect list f = withVectUnknown (listToVect list) f
 test = withListAsVect [1,2,3] $ \n vect -> show vect
 ```
 
+This is similar to `withNat`, `withSomeNat` in 
+[/src/Util/NonLitsNatAndVector.hs](../blob/master/src/Data/CodedByHand/Nat.hs)  
+
 ghci:
 ```
-*Part2.Sec5_3_3> test
+*Part2.Sec5_3_3_dpair> test
 "1 ::: (2 ::: (3 ::: VNil))"
 ```

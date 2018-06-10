@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part1/Sec2_2_2.idr](../blob/master/src/Part1/Sec2_2_2.idr)  
->_Source lhs program:_ [/src/Part1/Sec2_2_2.lhs](../blob/master/src/Part1/Sec2_2_2.lhs)
+>_Source idr program:_  [/src/Part1/Sec2_2_2_the.idr](../blob/master/src/Part1/Sec2_2_2_the.idr)  
+>_Source lhs program:_ [/src/Part1/Sec2_2_2_the.lhs](../blob/master/src/Part1/Sec2_2_2_the.lhs)
 
 Section 2.2.2. Idris `the` function vs Haskell vs Groovy
 ========================================================
@@ -10,7 +10,7 @@ Idris code example
 Idris Prelude comes with a very cool `the` function reimplemented here as `the'`.
 This function allows to resolve polymorphic or overloaded data constructors:
 ```Idris
-module Part1.Sec2_2_2
+module Part1.Sec2_2_2_the
 
 ||| reimplemented "the" function from Prelude
 the' : (ty : Type) -> ty -> ty
@@ -20,23 +20,23 @@ the' ty x = x
 
 idris repl:
 ```
-*src/Part1/Sec2_2_2> the' Double 3
+*src/Part1/Sec2_2_2_the> the' Double 3
 3.0 : Double
-*src/Part1/Sec2_2_2> the' Int 3
+*src/Part1/Sec2_2_2_the> the' Int 3
 3 : Int
-*src/Part1/Sec2_2_2> the' Int "Test"
-(input):1:1-15:When checking an application of function Part1.Sec2_2_2.the':
+*src/Part1/Sec2_2_2_the> the' Int "Test"
+(input):1:1-15:When checking an application of function Part1.Sec2_2_2_the.the':
         Type mismatch between
                 String (Type of "Test")
         and
                 Int (Expected type)
 
-*src/Part1/Sec2_2_2> the' (List Int) [1,2,3]
+*src/Part1/Sec2_2_2_the> the' (List Int) [1,2,3]
 [1, 2, 3] : List Int
-*src/Part1/Sec2_2_2> the' (List _) [1,2,3]
+*src/Part1/Sec2_2_2_the> the' (List _) [1,2,3]
 [1, 2, 3] : List Integer
-*src/Part1/Sec2_2_2> :module Data.Vect
-*src/Part1/Sec2_2_2 *Data/Vect> the' (Vect _ _) [1,2,3]
+*src/Part1/Sec2_2_2_the> :module Data.Vect
+*src/Part1/Sec2_2_2_the *Data/Vect> the' (Vect _ _) [1,2,3]
 [1, 2, 3] : Vect 3 Integer
 ```
 
@@ -45,7 +45,7 @@ Compared to Haskell
 To do something similar, Haskell would need a value level representation of types. 
 
 ```Haskell
-module Part1.Sec2_2_2 where
+module Part1.Sec2_2_2_the where
 import Data.Proxy
 
 the :: Proxy a -> a -> a
@@ -69,26 +69,26 @@ numList = Proxy
 
 ghci:
 ```
-*Part1.Sec2_2_2> :t the int 3
+*Part1.Sec2_2_2_the> :t the int 3
 the intProxy 3 :: Int
-*Part1.Sec2_2_2> :t the double 3
+*Part1.Sec2_2_2_the> :t the double 3
 the doubleProxy 3 :: Double
-*Part1.Sec2_2_2> :t the double "test"
+*Part1.Sec2_2_2_the> :t the double "test"
 
 <interactive>:1:17: error:
     • Couldn't match expected type ‘Double’ with actual type ‘[Char]’
     • In the second argument of ‘the’, namely ‘"test"’
       In the expression: the double "test"
 
-*Part1.Sec2_2_2> :t the (list int) [1,2,3]
+*Part1.Sec2_2_2_the> :t the (list int) [1,2,3]
 the (list int) [1,2,3] :: [Int]
-*Part1.Sec2_2_2> :t the numList [1,3,4]
+*Part1.Sec2_2_2_the> :t the numList [1,3,4]
 the numList [1,3,4] :: Num a => [a]
 ```
 (Vector equivalent not shown because I am just lazy, besides Haskell does not have
 data constructor overloading.)
 
-This approach is clearly not as nice as Idris's. 
+This approach is clearly not as nice as Idris'. 
 I had to declare helper proxies which is ugly.
 
 

@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec8_1.idr](../blob/master/src/Part2/Sec8_1.idr)  
->_Source lhs program:_ [/src/Part2/Sec8_1.lhs](../blob/master/src/Part2/Sec8_1.lhs)
+>_Source idr program:_  [/src/Part2/Sec8_1_eqproof.idr](../blob/master/src/Part2/Sec8_1_eqproof.idr)  
+>_Source lhs program:_ [/src/Part2/Sec8_1_eqproof.lhs](../blob/master/src/Part2/Sec8_1_eqproof.lhs)
 
 Section 8.1. Equality proofs vs Haskell
 ========================================
@@ -13,10 +13,10 @@ exactLength : (len : Nat) -> (input : Vect m a) -> Maybe (Vect len a)
 Idris code example
 ------------------
 The following code matches section 8.1 in the book.
-`exactLength` is reimplemented in [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) using the `DecEq` interface.
+`exactLength` is reimplemented in [Part2_Sec8_3_deceq](Part2_Sec8_3_deceq) using the `DecEq` interface.
   
 ```Idris
-module Part2.Sec8_1
+module Part2.Sec8_1_eqproof
 import Data.Vect
 
 %default total 
@@ -41,7 +41,7 @@ Notes: if the last line in defintion of exactLength is changed to
 Just prf => ?hole
 
 idris repl:
-*Part2/Sec8_1> :t hole
+*Part2/Sec8_1_eqproof> :t hole
   a : Type
   m : Nat
   len : Nat
@@ -55,11 +55,11 @@ When last line is replaced with:
 Just prf => Just input 
 causes compiler error:
 
-./Part2/Sec8_1.idr:34:49-58:
+./Part2/Sec8_1_eqproof.idr:34:49-58:
    |
 34 |                                     Just prf => Just input
    |                                                 ~~~~~~~~~~
-When checking right hand side of Part2.Sec8_1.case block in exactLength at ./Part2/Sec8_1.idr:32:14-29 with expected type
+When checking right hand side of Part2.Sec8_1_eqproof.case block in exactLength at ./Part2/Sec8_1_eqproof.idr:32:14-29 with expected type
         Maybe (Vect len a)
 
 When checking argument x to constructor Prelude.Maybe.Just:
@@ -149,9 +149,9 @@ allSameS a a a Refl3 = Refl3
 
 Compared to Haskell
 -------------------
-As before, I try to keep Haskell code very close to Idris. I am not using the `~` constraint. 
-This code uses the explicit `:~:` type equality defined in `Data.Type.Equality` 
-In the future, I may decide to play with this code using `~`.
+As before, I try to keep Haskell code very close to Idris. 
+This code uses the programmable `:~:` type equality defined in `Data.Type.Equality` that is a close
+equivalent of Idris' `=`
 
 
 ```Haskell
@@ -163,15 +163,17 @@ In the future, I may decide to play with this code using `~`.
    , PolyKinds 
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec8_1 where
-import Data.CodedByHand (Vect(..), Nat(..), SNat(..), type (+), vlength)
+module Part2.Sec8_1_eqproof where
+import Data.CodedByHand (Vect(..), Nat(..), SNat(..), vlength)
 import Data.Type.Equality ((:~:)(Refl))
 
 {- mimics concept of type level function in Idris-}
 type family F (a :: k1) :: k2 
 
--- type family is a type level partial function so if x = y => f x = f y
+-- | type family is a type level partial function so if x = y => f x = f y
+-- not really needed (mimics Idris)
 cong :: (x :~: y) -> F x :~: F y
 cong Refl = Refl 
 
@@ -182,7 +184,9 @@ checkEqNat (SS k) (SZ) = Nothing
 checkEqNat (SS k) (SS j) = case checkEqNat k j of
       Nothing -> Nothing
       Just prf -> Just $ cong prf
--- Note: SS :: SNat n -> SNat ('S n)
+      -- ^ Note cong is not needed, this works:
+      -- Just Refl -> Just Refl
+      -- Note: SS :: SNat n -> SNat ('S n) which explains the use of cong
 type instance F n = 'S n
 
 {-| Note, GHC can figure out cong on its own -}
@@ -202,16 +206,18 @@ exactLength len vect = case checkEqNat (vlength vect) len of
 {- exercise examples -}
 {- 
  type level partial application would be nice! 
- would make F2 redundant 
+ would make F2 redundant, this mimics Idris but is not really needed 
 -}
 type family F2 (a :: k1) (b:: k2 ):: k3 
 
-{- I need z in scope for this to work -}
+{- I need z in scope for this to work, again not really needed -}
 cong2 :: z -> (x :~: y) -> F2 z x :~: F2 z y
 cong2 _ Refl = Refl 
 
 same_cons :: x -> xs :~: ys -> x ': xs :~: x ': ys
 same_cons x prf = cong2 x prf
+-- ^ cong2 is not needed as this works as well:
+-- same_cons x Refl = Refl
 type instance F2 x xs = x ': xs
 
 {-| cong-less version -}

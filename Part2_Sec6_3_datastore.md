@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_3b.idr](../blob/master/src/Part2/Sec6_3b.idr)  
->_Source lhs program:_ [/src/Part2/Sec6_3.lhs](../blob/master/src/Part2/Sec6_3.lhs)
+>_Source idr program:_  [/src/Part2/Sec6_3b_datastore.idr](../blob/master/src/Part2/Sec6_3b_datastore.idr)  
+>_Source lhs program:_ [/src/Part2/Sec6_3_datastore.lhs](../blob/master/src/Part2/Sec6_3_datastore.lhs)
 
 Section 6.3. data store with adjustable schema example vs Haskell
 =================================================================
@@ -23,7 +23,7 @@ Command: quit
 shell$ 
 ```
 I have implemented it here 
-[/src/Part2/Sec6_3.idr](../blob/master/src/Part2/Sec6_3.lhs)
+[/src/Part2/Sec6_3_datastore.idr](../blob/master/src/Part2/Sec6_3_datastore.lhs)
 following the example from the book.  
 Large part of this code is devoted to parsing user input and that code is rather imperative
 and not exciting. I wanted to see how that would look like using a more functional parsing approach.  
@@ -32,12 +32,12 @@ __Monadic MiniParser__ I want to avoid dependency on external libraries (Idris s
 I also wanted to learn Idris better.  So I wrote a very primitive parser 
 [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr) myself.
 Such parser code likes to use recursion and that results in reduced totality claims that I can make.  
-(Maybe I can provide proofs of totality - but I currently do not know how.)
+(TODO think about more total implementations.)
 
-Here is the replaced version, I will use it as the starting point for my Haskell code.
+Here is the replaced version, I will use it as a starting point for my Haskell code.
  
 ```Idris
-module Part2.Sec6_3b
+module Part2.Sec6_3b_datastore
 import Data.Vect
 import Util.MiniParser
 
@@ -59,7 +59,7 @@ SchemaType (x .+. y) = (SchemaType x, SchemaType y)
 
 {-
 idris repl:
-*src/Part2/Sec6_3> SchemaType (SInt .+. SString .+. SInt)
+*src/Part2/Sec6_3_datastore> SchemaType (SInt .+. SString .+. SInt)
 (Int, String, Int) : Type
 -}     
 
@@ -200,10 +200,9 @@ This demonstrates type safety around adding and retrieving records (in idris rep
 Compared to Haskell
 -------------------
 This version was coded 'by-hand'. Using `singletons` is a bit less boilerplate
-[/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs)  
+[/src/Part2/Sec6_3sing_datastore.hs](../blob/master/src/Part2/Sec6_3sing_datastore.hs)  
 
-*  I am using `attoparsec` just to play with it, I may created a version using the more commonly used `parsec` library
-in the future. Obviously, the existence of super nice parser (and other) libraries is a big plus for Haskell.
+*  I am using `attoparsec` just to play with it. Obviously, the existence of super nice parser (and other) libraries is a big plus for Haskell.
 *  GHC.TypeLits based vectors are hard to work with and I moved to using my own implementation `Data.CodedByHand`
 *  Implementing polymorphic setSchema while keeping addSchema and getEntry type safe was hard
 *  Tuples in Haskell are yucky
@@ -232,15 +231,12 @@ in the future. Obviously, the existence of super nice parser (and other) librari
 #-}
 
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec6_3 where
+module Part2.Sec6_3_datastore where
 import Control.Applicative ((<|>))
 import Data.Monoid ((<>))
 import Data.Kind (Type)
--- I struggled with "Couldn't match type ‘n’ with ‘(n + 1) - 1’" in addToStore implementation
--- when trying to use TypeLits based Vect
--- import GHC.TypeLits
--- import Part2.Sec6_2_1 (Vect(..), SNat(..), UnknownNat(..), sNatToUnknownNat, unknownNatToInteger)
 import Data.CodedByHand (Vect(..), Nat(..), SNat(..), SomeNat(..), sNatToSomeNat, someNatToInteger)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as B
@@ -250,8 +246,8 @@ import Data.Attoparsec.ByteString.Char8
 import Prelude hiding (getLine, putStrLn)
 
 {-| Almost the same as Idris version
-   I had hard time using .+. so I changed it.
-   TODO learn why
+   Uses (:+) instead of (.+.) because that what haskell wants 
+   data constructors to look like
 -}
 data Schema = SString
             | SInt
@@ -260,7 +256,7 @@ data Schema = SString
 infixr 5 :+
 
 {-| Type level representation of Schema (reflexion).
- This adds quite a bit of boilerplate avoided with singletons
+ This adds quite a bit of boilerplate (can be avoided using singletons)
 -}
 data SSchema (sch :: Schema) where
   SSString :: SSchema 'SString 
@@ -279,10 +275,10 @@ testST = undefined
 
 ghci:
 ```
-*Part2.Sec6_3> :t testST
+*Part2.Sec6_3_datastore> :t testST
 testST :: (Int, (ByteString, Int))
 ```
-Unfortunately, tuples are not simply right associative in Haskell 
+Unfortunately, tuples are not right associative in Haskell 
 and `(a,b,c)` is not the same as `(a,(b,c))`.  
 Haskell tuples are rather crazy: 
 https://hackage.haskell.org/package/ghc-prim-0.4.0.0/docs/GHC-Tuple.html
@@ -299,7 +295,7 @@ infixr 5 ::-
 
 ghci:
 ```
-*Part2.Sec6_3> :t (CH8.pack "hi") ::- (2::Int) ::- HNil
+*Part2.Sec6_3_datastore> :t (CH8.pack "hi") ::- (2::Int) ::- HNil
 (CH8.pack "hi") ::- (2::Int) ::- HNil :: HList '[ByteString, Int]
 ```
 Using HList SchemaType mapping becomes complicated. I need to be able to abstract over single 
@@ -333,10 +329,10 @@ testSTList = undefined
 
 ghci:
 ```
-*Part2.Sec6_3> :t testSTList
+*Part2.Sec6_3_datastore> :t testSTList
 testSTList :: HList '[Int, ByteString, Int]
 ```
-This is great, it works!, but feels like swimming upstream (checkout my list of LANGUAGE extensions). 
+This is great, it works!, but feels like swimming upstream (see the list of LANGUAGE extensions). 
 __I will continue__ with nested tuples.
 
 ```Haskell
@@ -351,17 +347,17 @@ data Command (sch :: Schema) where
 I need to create an equivalent for `SetSchema` data constructor from Idris.   
 idris repl:
 ```
-*Part2/Sec6_3b> :t SetSchema
+*Part2/Sec6_3b_datastore> :t SetSchema
 SetSchema : Schema -> Command schema
 ```
 In Haskell, SetSchema is also polymorphic in `sch`, I should be able to define 
 `schemaToSchemaCmd :: Schema -> Command sch` that uses it.
 
-I was not able to think of a much simpler way of doing it than the following.
+I was not able to come up with a much simpler way of doing it than the following.
 The issue is how to map `:+` constructor. I want to use recursion to do that and 
-for this it is helpful to have unique constructor. Hence helper type `AnySchema`.
+for this it is helpful to have unique constructor. Hence. I created a helper type `AnySchema`.
 A possible simplification would be to define DSL Command type as a coproduct of DSL 
-instructions (`SetSchema`, `Add`, `Get`, and `Quit`).  This should simplify recursive 
+instructions (`SetSchema`, `Add`, `Get`, and `Quit`). This should simplify recursive 
 definition for `SetSchema`, potentially removing the need for a helper type but it would
 deviate from Idris version I am trying to mimic.  
 
@@ -387,7 +383,7 @@ schemaToSchemaCmd  = toSetSchemaCommand . toAnySchema
 
 For datastore I still need to use a GADT (regular records will not do).
 Also, Idris can simply use `schema store` on the typelevel so there is 
-no need to parametrize DataStore with schema in Idris. In haskell I need that
+no need to parametrize DataStore with schema in Idris. I need that
 to implement `addToStore`
 
 ```Haskell
@@ -409,8 +405,8 @@ display SSInt item =  CH8.pack . show $ item
 display (SSCons sch1 sch2) (item1, item2) = display sch1 item1 <> " " <> display sch2 item2 
 ```
 
-Instead of implementing Fin type (which I plan to do later) getEntry
-is coded directly in not as type safe way:
+Instead of implementing Fin type (which I plan to do later, TODO) getEntry
+is coded directly and is not as type safe:
 
 ```Haskell
 {-| getvelem is total because at some point vector will reduce to VNil 
@@ -436,20 +432,14 @@ setSchema :: DataStore asch -> SSchema sch -> Maybe (DataStore sch)
 setSchema store schema = case size store of
           SomeNat SZ -> Just (MkDataStore schema SZ VNil)
           SomeNat _  -> Nothing 
-```
 
-One thing that Idris makes easier is defining of locally scoped `where` functions.
-To make these work in Haskell I cannot just use dependently typed variables that are
-already in scope. 
-
-```Haskell
 {-| This one is also more complicated compared to Idris -}
 addToStore :: DataStore sc -> SchemaType sc -> DataStore sc
 addToStore (MkDataStore schema size elems) newitem
            = MkDataStore schema (SS size) (addToData schema newitem size elems)
    where
      -- I had to bring type level schema and size evidence to make it work
-     -- Couldn't match type ‘n’ with ‘(n + 1) - 1’ when using Part2.Sec6_2_1 definitions
+     -- Couldn't match type ‘n’ with ‘(n + 1) - 1’ when using Part2.Sec6_2_1_adder definitions
      addToData ::  SSchema sc -> SchemaType sc -> SNat oldsize -> Vect oldsize (SchemaType sc) -> Vect ('S oldsize) (SchemaType sc)
      addToData schema newitem SZ VNil = newitem ::: VNil
      addToData schema newitem (SS n) (item ::: items) = item ::: addToData schema newitem n items
@@ -553,7 +543,7 @@ sec6_3 = replWith (MkUnknownStore initDs) "Command: " processInput
 
 ghci
 ```
-*Part2.Sec6_3> sec6_3
+*Part2.Sec6_3_datastore> sec6_3
 Command: schema Int String
 OK
 Command: add 99 "Red balloons"
@@ -563,7 +553,7 @@ ID 1
 Command: get 1
 76 Trombones
 Command: quit
-*Part2.Sec6_3> 
+*Part2.Sec6_3_datastore> 
 ```
 
 Conclusions

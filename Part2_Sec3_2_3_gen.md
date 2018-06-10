@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec3_2_3.idr](../blob/master/src/Part2/Sec3_2_3.idr)  
->_Source lhs program:_ [/src/Part2/Sec3_2_3.lhs](../blob/master/src/Part2/Sec3_2_3.lhs)
+>_Source idr program:_  [/src/Part2/Sec3_2_3_gen.idr](../blob/master/src/Part2/Sec3_2_3_gen.idr)  
+>_Source lhs program:_ [/src/Part2/Sec3_2_3_gen.lhs](../blob/master/src/Part2/Sec3_2_3_gen.lhs)
 
 Section 3.2.3. Idris code synthesis example vs Haskell
 ======================================================
@@ -8,7 +8,7 @@ Section 3.2.3. Idris code synthesis example vs Haskell
 Idris code example
 ------------------  
 ```Idris
-module Part2.Sec3_2_3
+module Part2.Sec3_2_3_gen
 import Data.Vect
 
 {-
@@ -31,19 +31,18 @@ mapV2 f (x :: xs) = ?mapV2_rhs_2
 Idris does not have a problem with generating map for Vector, but coding map for a List 
 would require some manual work.
 
-Type holes (for `mapV2`) provide information superior to what is available in ghci (ghci
-information about index types is not that good)
+Type holes (for `mapV2`) provide information superior to what is available in ghci
 
 idris repl
 ```
-*src/Part2/Sec3_2_3> :t mapV2_rhs_1
+*src/Part2/Sec3_2_3_gen> :t mapV2_rhs_1
   b : Type
   a : Type
   f : a -> b
 --------------------------------------
 mapV2_rhs_1 : Vect 0 b
-Holes: Part2.Sec3_2_3.mapV2_rhs_2, Part2.Sec3_2_3.mapV2_rhs_1
-*src/Part2/Sec3_2_3> :t mapV2_rhs_2
+Holes: Part2.Sec3_2_3_gen.mapV2_rhs_2, Part2.Sec3_2_3_gen.mapV2_rhs_1
+*src/Part2/Sec3_2_3_gen> :t mapV2_rhs_2
   b : Type
   a : Type
   f : a -> b
@@ -52,7 +51,7 @@ Holes: Part2.Sec3_2_3.mapV2_rhs_2, Part2.Sec3_2_3.mapV2_rhs_1
   xs : Vect len a
 --------------------------------------
 mapV2_rhs_2 : Vect (S len) b
-Holes: Part2.Sec3_2_3.mapV2_rhs_2, Part2.Sec3_2_3.mapV2_rhs_1
+Holes: Part2.Sec3_2_3_gen.mapV2_rhs_2, Part2.Sec3_2_3_gen.mapV2_rhs_1
 ```
 
 Compared to Haskell
@@ -70,11 +69,11 @@ Surprisingly this ability goes beyond ADTs and Haskell can derive functor on sim
    , TypeOperators 
    , ScopedTypeVariables
 #-}
-module Part2.Sec3_2_3 where
+module Part2.Sec3_2_3_gen where
 import GHC.TypeLits
 
 {- Note: using predecessor (n - 1) instead of (1 + n) seems, in some cases, 
-to work better see Part2.Sec6_2_1 -}
+to work better see Part2.Sec6_2_1_adder -}
 data Vect (n::Nat) a where
   VNil :: Vect 0 a
   (:::) :: a -> Vect n a -> Vect (1 + n) a
@@ -103,8 +102,9 @@ data MyList a = Empty | Cons a (MyList a) deriving Functor
 
 __Vs Hole Driven Development__  
 This is more fair since comparison since holes are based on type information only.
-GHC 8.0.2 appears to provide much less info about DataKinds lifted types like Nat. 
+GHC 8.2.2 appears to provide much less info about `DataKinds` lifted types like Nat. 
 If I type
+
 ```
 mapV :: forall a b n. (a -> b) -> Vect n a -> Vect n b
 mapV f VNil = _
@@ -150,8 +150,8 @@ mapV f (x ::: xs) = xs
 Program synthesis. Some Relevant links.
 --------------------------------------
 Simple code generation for ADTs  
-(Milewiski, CTFP)[https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/]  
-(Ch.8 Functoriality)[https://bartoszmilewski.com/2015/02/03/functoriality/].
+[Milewiski, CTFP](https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/)  
+[Ch.8 Functoriality](https://bartoszmilewski.com/2015/02/03/functoriality/).
 
 More sophisticated synthesis approaches for code generation based on types (for future investigation) 
 * djinn code synthesis offers often offers more than one solution (with limitations, e.g. allows no recursive types)
@@ -166,4 +166,4 @@ More sophisticated synthesis approaches for code generation based on types (for 
 * https://wiki.haskell.org/Applications_and_libraries/Theorem_provers
 
 Other
-* Scheme Presentation about code synthesis based on inputs and outputs https://www.youtube.com/watch?v=OyfBQmvr2Hc 
+* [Youtube (Scheme)](https://www.youtube.com/watch?v=OyfBQmvr2Hc) about code synthesis based on inputs and outputs 

@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec8_3.idr](../blob/master/src/Part2/Sec8_3.idr)  
->_Source lhs program:_ [/src/Part2/Sec8_3.lhs](../blob/master/src/Part2/Sec8_3.lhs)
+>_Source idr program:_  [/src/Part2/Sec8_3_deceq.idr](../blob/master/src/Part2/Sec8_3_deceq.idr)  
+>_Source lhs program:_ [/src/Part2/Sec8_3_deceq.lhs](../blob/master/src/Part2/Sec8_3_deceq.lhs)
 
 Section 8.3 Dec/DecEq vs Haskell
 ================================
@@ -9,7 +9,7 @@ This note is about Idris Dec type and DecEq interface and mimicking these in Has
 Idris code example
 ------------------  
 ```Idris
-module Part2.Sec8_3
+module Part2.Sec8_3_deceq
 import Data.Vect
 
 {-
@@ -70,8 +70,9 @@ Both are equivalent, moving forward, I will focus on the second
   , UndecidableInstances -- fancy DecEq instance for MyPair needs it
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec8_3 where
+module Part2.Sec8_3_deceq where
 import Data.Type.Equality
 import Data.Kind (Type)
 import Data.Void
@@ -123,15 +124,15 @@ zSIsNotSS _ x = case x of { }
 
 ghci:
 ```
-*Part2.Sec8_3> decEq s1 s2
+*Part2.Sec8_3_deceq> decEq s1 s2
 No
-*Part2.Sec8_3> decEq s1 s1
+*Part2.Sec8_3_deceq> decEq s1 s1
 Yes
 ```
 The above instance could be replaced with `instance DecEq SNat where ...`.   
 ghci:
 ```
-*Part2.Sec8_3> :info SNat
+*Part2.Sec8_3_deceq> :info SNat
 type SNat = Sing :: Nat -> *
 ```
 
@@ -147,7 +148,7 @@ exactLength len vect = case decEq (vlength vect) len of
 
 ghci:
 ```
-*Part2.Sec8_3> exactLength (SS SZ) $ "t" :::  VNil
+*Part2.Sec8_3_deceq> exactLength (SS SZ) $ "t" :::  VNil
 Just ("t" ::: VNil)
 ```
 
@@ -173,9 +174,9 @@ instance DecEqSing (Nat) where
 
 ghci:
 ```
-*Part2.Sec8_3> decEqSing s1 s2
+*Part2.Sec8_3_deceq> decEqSing s1 s2
 No
-*Part2.Sec8_3> decEqSing s1 s1
+*Part2.Sec8_3_deceq> decEqSing s1 s1
 Yes
 ```
 
@@ -183,7 +184,7 @@ Yes
 ----------------
 
 `DecEq` instance for `MyPair` is harder because I need type level representation of
-constituent values.  Possible direction is to define `decEq` as type family as in [idrVsHs_Part2_Sec9_1].
+constituent values.  Possible direction is to define `decEq` as type family as in [Part2_Sec9_1_elem](Part2_Sec9_1_elem).
 But the following works and is closer to Idris
 
 ```Haskell
@@ -201,7 +202,7 @@ instance Bifunctor MyPair where
 
 Note:
 ```
-*Part2.Sec8_3> :t SMkMyPair
+*Part2.Sec8_3_deceq> :t SMkMyPair
 SMkMyPair
   :: forall b a (n1 :: a) (n2 :: b).
      Sing n1 -> Sing n2 -> Sing ('MkMyPair n1 n2)
@@ -235,12 +236,12 @@ Except, in Haskell, I have to work with `ty :: k -> Type` mappings (like `SNat`)
 
 ghci:
 ```
-*Part2.Sec8_3> decEq (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ (SS SZ))
+*Part2.Sec8_3_deceq> decEq (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ (SS SZ))
 Yes
-*Part2.Sec8_3> decEq (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ SZ)
+*Part2.Sec8_3_deceq> decEq (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ SZ)
 No
-*Part2.Sec8_3> decEqSing (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ (SS SZ))
+*Part2.Sec8_3_deceq> decEqSing (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ (SS SZ))
 Yes
-*Part2.Sec8_3> decEqSing (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ SZ)
+*Part2.Sec8_3_deceq> decEqSing (SMkMyPair SZ (SS SZ)) (SMkMyPair SZ SZ)
 No
 ```

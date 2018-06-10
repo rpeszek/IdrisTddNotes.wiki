@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec6_1_1.idr](../blob/master/src/Part2/Sec6_1_1.idr)  
->_Source lhs program:_ [/src/Part2/Sec6_1_1.lhs](../blob/master/src/Part2/Sec6_1_1.lhs)
+>_Source idr program:_  [/src/Part2/Sec6_1_1_tyfunc.idr](../blob/master/src/Part2/Sec6_1_1_tyfunc.idr)  
+>_Source lhs program:_ [/src/Part2/Sec6_1_1_tyfunc.lhs](../blob/master/src/Part2/Sec6_1_1_tyfunc.lhs)
 
 Section 6.1.1. Type level functions as type synonyms vs Haskell
 ===============================================================
@@ -8,7 +8,7 @@ Section 6.1.1. Type level functions as type synonyms vs Haskell
 Idris code example
 ------------------  
 ```Idris
-module Part2.Sec6_1_1
+module Part2.Sec6_1_1_tyfunc
 import Data.Vect
 
 {-
@@ -49,15 +49,15 @@ testMyList = map (+1)
 
 idris repl
 ```
-*src/Part2/Sec6_1_1> sumFirst testData
+*src/Part2/Sec6_1_1_tyfunc> sumFirst testData
 2.0 : Double
-*src/Part2/Sec6_1_1> sumFirst testData'
+*src/Part2/Sec6_1_1_tyfunc> sumFirst testData'
 2.0 : Double
 
-*src/Part2/Sec6_1_1> tri
+*src/Part2/Sec6_1_1_tyfunc> tri
 [(0.0, 0.0), (3.0, 0.0), (0.0, 4.0)] : Vect 3
                                             (Double, Double)
-*src/Part2/Sec6_1_1> :t tri
+*src/Part2/Sec6_1_1_tyfunc> :t tri
 tri : Polygon 3
 ```
 Compared to Haskell
@@ -71,9 +71,11 @@ Idris seems much simpler.
    TypeFamilies
  , DataKinds
 #-}
-module Part2.Sec6_1_1 where
-import Part2.Sec3_2_3 (Vect(..))
-import Part2.Sec5_3_3 (VectUnknown, SNat, listToVect)
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
+
+module Part2.Sec6_1_1_tyfunc where
+import Part2.Sec3_2_3_gen (Vect(..))
+import Part2.Sec5_3_3_dpair (VectUnknown, listToVect)
 import Data.Kind (Type)
 import GHC.TypeLits
 
@@ -108,4 +110,7 @@ tri' :: Polygon' 3
 tri' = (0.0, 0.0) ::: ((3.0, 0.0) ::: ((0.0, 4.0) ::: VNil))
 ```
 
-Idris shines!
+The other big improvement is that in Idris type level functions are, well functions.
+In Haskell, type families have limitations, for example type family cannot be partially applied
+when used as a type variable.  That is why `singletons` uses all these strange `Sym0`, `Sym1` types. 
+

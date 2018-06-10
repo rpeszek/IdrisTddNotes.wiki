@@ -1,9 +1,9 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec9_1.idr](../blob/master/src/Part2/Sec9_1.idr)  
->_Source lhs program:_ [/src/Part2/Sec9_1.lhs](../blob/master/src/Part2/Sec9_1.lhs)
+>_Source idr program:_  [/src/Part2/Sec9_1_elem.idr](../blob/master/src/Part2/Sec9_1_elem.idr)  
+>_Source lhs program:_ [/src/Part2/Sec9_1_elem.lhs](../blob/master/src/Part2/Sec9_1_elem.lhs)
 
-Section 9.1 Type safe element of Vector vs Haskell
-==================================================
+Section 9.1 Type safe element of List/Vector vs Haskell
+=======================================================
 This note is about type safe `elem` function and mimicking this in Haskell.
 
 Idris code example
@@ -21,7 +21,7 @@ and
 isElem : DecEq a => (value : a) -> (xs : Vect n a) -> Dec (Elem value xs)
 -}
 
-module Part2.Sec9_1
+module Part2.Sec9_1_elem
 import Data.Vect
 
 %default total 
@@ -53,10 +53,10 @@ removeElem_auto value xs {prf} = removeElem value xs prf
 
 {-
 repl:
-*Part2/Sec9_1> removeElem 2 [1,2,3,4,5] (There Here)
+*Part2/Sec9_1_elem> removeElem 2 [1,2,3,4,5] (There Here)
 [1, 3, 4, 5] : Vect 4 Integer
 
-*Part2/Sec9_1> removeElem_auto 2 [1,2,3,4,5]
+*Part2/Sec9_1_elem> removeElem_auto 2 [1,2,3,4,5]
 [1, 3, 4, 5] : Vect 4 Integer
 -}
 
@@ -69,10 +69,10 @@ data Test1 : (Vect 1 String) -> Type where
 {-
 Note: removeElem seems to be not resolved/reduced at compile time, same it true for Haskell
 repl: 
-*Part2/Sec9_1> :t MkTest
+*Part2/Sec9_1_elem> :t MkTest
 MkTest : Test (removeElem_auto "str" ["hello", "str"])
 
-*Part2/Sec9_1> :t MkTest1
+*Part2/Sec9_1_elem> :t MkTest1
 MkTest1 : Test1 (removeElem "str" ["hello", "str"] (There Here))
 -}
 
@@ -85,7 +85,7 @@ Compiler error:
    |
 57 |    MkTestWrong : TestWrong (removeElem "str1" ["hello", "str"] (There Here))  
    |                                                                 ~~~~~~~~~~
-When checking type of Part2.Sec9_1.MkTestWrong:
+When checking type of Part2.Sec9_1_elem.MkTestWrong:
 When checking argument later to constructor Data.Vect.There:
         Type mismatch between
                 Elem x (x :: xs) (Type of Here)
@@ -121,7 +121,7 @@ isElem' value (x :: xs) = case decEq value x of
                              No notThere => No (notInTail notThere notHere)
 
 {-
-*Part2/Sec9_1> isElem 1 [2,3,1]
+*Part2/Sec9_1_elem> isElem 1 [2,3,1]
 Yes (There (There Here)) : Dec (Elem 1 [2, 3, 1])
 -}
 ```
@@ -148,17 +148,18 @@ I am using only `Data.SingBased` moving forward.
   , FlexibleContexts
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec9_1 where
-import Data.SingBased.Nat (Nat(..), type SNat, type Sing(..), s0, s1, s2, s3, type FromTL)
+module Part2.Sec9_1_elem where
+import Data.SingBased.Nat (Nat(..), type SNat, type Sing(..), s0, s1, s3)
 import Data.SingBased.Vect (Vect(..), SomeKnownSizeVect(..), type Sing(..))
-import Data.SingBased (someKnownSizeVectToVect, sVectToVect)
+import Data.SingBased (sVectToVect)
 import GHC.TypeLits hiding (Nat)
 import Data.Kind (Type)
 import Data.Void
 import Data.Type.Equality
 import Data.Singletons
-import Part2.Sec8_3 (Dec(..), DecEqSing(..), DecEq(..))
+import Part2.Sec8_3_deceq (Dec(..), DecEqSing(..), DecEq(..))
 ```
 
 List `Elem`
@@ -275,9 +276,9 @@ testRemoveElem = removeElem s1 s3 (SVCons s3 SVNil) VHere
 
 ghci:
 ```
-*Part2.Sec9_1> testRemoveElemDem
+*Part2.Sec9_1_elem> testRemoveElemDem
 VNil
-*Part2.Sec9_1> someKnownSizeVectToVect testRemoveElem
+*Part2.Sec9_1_elem> someKnownSizeVectToVect testRemoveElem
 VNil
 ```
 Nice!
@@ -285,7 +286,7 @@ Nice!
 `removeElem` using type families
 ------------------------------
 
-I had somewhat less luck mimicking Idris's `removeElem` using type families
+I had somewhat less luck mimicking Idris' `removeElem` using type families
 
 ```Haskell
 type family RemoveElem (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: Vect n a where
@@ -294,12 +295,12 @@ type family RemoveElem (val :: a) (xs :: Vect (S n) a) (prf :: VElem val xs) :: 
 ```
 
 ```
-*Part2.Sec9_1> :kind! (RemoveElem "str" ("hello" '::: "str" '::: 'VNil) ('VThere 'VHere))
+*Part2.Sec9_1_elem> :kind! (RemoveElem "str" ("hello" '::: "str" '::: 'VNil) ('VThere 'VHere))
 (RemoveElem "str" ("hello" '::: "str" '::: 'VNil) ('VThere 'VHere)) :: Vect
                                                                         ('S 'Z) Symbol
 = "hello" '::: 'VNil
 
-*Part2.Sec9_1> :kind! (RemoveElem "str1" ("hello" '::: "str" '::: 'VNil) ('VThere 'VHere))
+*Part2.Sec9_1_elem> :kind! (RemoveElem "str1" ("hello" '::: "str" '::: 'VNil) ('VThere 'VHere))
 
 <interactive>:1:52: error:
     • Expected kind ‘VElem "str1" ("hello" '::: ("str" '::: 'VNil))’,
@@ -344,19 +345,19 @@ I can type the not logical case to invoke the uninhabited case for `RemoveElem'`
 and the corresponding case is just not reduced for `RemoveElem`  
 ghci:
 ```
-*Part2.Sec9_1> :kind! (RemoveElem' "na" ("str" '::: 'VNil) ('VThere _))
+*Part2.Sec9_1_elem> :kind! (RemoveElem' "na" ("str" '::: 'VNil) ('VThere _))
 (RemoveElem' "na" ("str" '::: 'VNil) ('VThere _)) :: Vect 'Z Symbol
 = VoidF (UninhabitedF _)
 
-*Part2.Sec9_1> :kind! (RemoveElem "na" ("str" '::: 'VNil) ('VThere _))
+*Part2.Sec9_1_elem> :kind! (RemoveElem "na" ("str" '::: 'VNil) ('VThere _))
 (RemoveElem "na" ("str" '::: 'VNil) ('VThere _)) :: Vect 'Z Symbol
 = RemoveElem "na" ("str" '::: 'VNil) ('VThere _)
 ```
 I cannot evaluate similar nonsense in Idris   
 idris repl 
 ```
-*Part2/Sec9_1> removeElem_auto "na" ["str"]
-(input):1:1-28:When checking argument prf to function Part2.Sec9_1.removeElem_auto:
+*Part2/Sec9_1_elem> removeElem_auto "na" ["str"]
+(input):1:1-28:When checking argument prf to function Part2.Sec9_1_elem.removeElem_auto:
         Can't find a value of type 
                 Elem "na" ["str"]
 ```
@@ -410,7 +411,7 @@ isElemNat val (SVCons x xs) = case decEq val x of
 
 ghci:
 ```
-*Part2.Sec9_1> isElemNat s1 (SVCons s1 SVNil)
+*Part2.Sec9_1_elem> isElemNat s1 (SVCons s1 SVNil)
 Yes
 ```
 and the code is the same as in Idris.
@@ -430,6 +431,6 @@ isElemSing val (SVCons x xs) = case decEqSing val x of
 
 ghci:
 ```
-*Part2.Sec9_1> isElemSing s1 (SVCons s1 SVNil)
+*Part2.Sec9_1_elem> isElemSing s1 (SVCons s1 SVNil)
 Yes
 ```

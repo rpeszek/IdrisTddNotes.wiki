@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sez10_2a.idr](../blob/master/src/Part2/Sez10_2a.idr)  
->_Source lhs program:_ [/src/Part2/Sez10_2a.lhs](../blob/master/src/Part2/Sez10_2a.lhs)
+>_Source idr program:_  [/src/Part2/Sez10_2a_snoc.idr](../blob/master/src/Part2/Sez10_2a_snoc.idr)  
+>_Source lhs program:_ [/src/Part2/Sez10_2a_snoc.lhs](../blob/master/src/Part2/Sez10_2a_snoc.lhs)
 
 Sections 10.2.1 - 10.2.2 SnocList view and fast reverse
 =======================================================
@@ -13,7 +13,7 @@ Idris code example
  "snoc" == reverse "cons"
 -}
 
-module Part2.Sez10_2a
+module Part2.Sez10_2a_snoc
 
 %default total 
 
@@ -69,10 +69,11 @@ A straightforward conversion of Idris code has quadratic cost (Idris code has li
    , ScopedTypeVariables 
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sez10_2a where
+module Part2.Sez10_2a_snoc where
 import Data.Type.Equality
-import Data.SingBased.Nat (Nat(..), type SNat, type Sing(..), integerToNat, natToInteger)
+import Data.SingBased.Nat (type Sing(..))
 import Data.SingBased.List (List(..), type Sing(..))
 import qualified Data.SingBased.List as L
 import Data.Singletons
@@ -126,7 +127,7 @@ myReverse list = case withSomeSing list (\xs ->  myReverseSing xs) of
 
 
 ```
-*Part2.Sez10_2a> testWithList [4,2,7,1] integerToNat myReverse natToInteger
+*Part2.Sez10_2a_snoc> testWithList [4,2,7,1] integerToNat myReverse natToInteger
 [1,7,2,4]
 ```
 

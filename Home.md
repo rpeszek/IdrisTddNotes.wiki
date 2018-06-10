@@ -26,41 +26,40 @@ TOC
 ---
 __Part 1__
 
-   * [idrVsHs_Part1_Sec1_4_5](idrVsHs_Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example
-   * [idrVsHs_Part1_Sec2_2_2](idrVsHs_Part1_Sec2_2_2) - `the` function vs Haskell vs Groovy
+   * [Part1_Sec1_4_5](Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example
+   * [Part1_Sec2_2_2_the](Part1_Sec2_2_2_the) - `the` function vs Haskell vs Groovy
 
 __Part 2__
 
-   * [idrVsHs_Part2_Sec3_2_3](idrVsHs_Part2_Sec3_2_3) - code generation/synthesis for Vect map
-   * [idrVsHs_Part2_Sec4_2_2](idrVsHs_Part2_Sec4_2_2) - code generation/synthesis for Vect zip and append
-   * [idrVsHs_Part2_Sec5_3_3](idrVsHs_Part2_Sec5_3_3) - dependent pair as VectorUnknown in Haskell
-   * [idrVsHs_Part2_Sec6_1_1](idrVsHs_Part2_Sec6_1_1) - type level functions vs type synonyms and type families in Haskell
-   * [idrVsHs_Part2_Sec6_2_1](idrVsHs_Part2_Sec6_2_1) - multi-parameter adder example
+   * [Part2_Sec3_2_3_gen](Part2_Sec3_2_3_gen) - code generation/synthesis for Vect map
+   * [Part2_Sec4_2_2_gen](Part2_Sec4_2_2_gen) - code generation/synthesis for Vect zip and append
+   * [Part2_Sec5_3_3_dpair](Part2_Sec5_3_3_dpair) - dependent pair as VectorUnknown in Haskell
+   * [Part2_Sec6_1_1_tyfunc](Part2_Sec6_1_1_tyfunc) - type level functions vs type synonyms and type families in Haskell
+   * [Part2_Sec6_2_1_adder](Part2_Sec6_2_1_adder) - multi-parameter adder example
 
-    I used `GHC.TypeLits` at the beginning but decided to abandon them from here on [/src/Util/NonLitsNatAndVector](../blob/master/src/Util/NonLitsNatAndVector.hs)
+    I used `GHC.TypeLits` at the beginning but decided to abandon them from here on
     
-   * [idrVsHs_Part2_Sec6_2_2](idrVsHs_Part2_Sec6_2_2) - typesafe printf
-   * [idrVsHs_Part2_Sec6_3](idrVsHs_Part2_Sec6_3) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr).  `singletons` version is very similar [/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs).
-   * [idrVsHs_Part2_Sec8_1](idrVsHs_Part2_Sec8_1) - simple equality proofs
-   * [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5) - `+` theorems and vector append with reversed signature
-   * [idrVsHs_Part2_Sec8_2z](idrVsHs_Part2_Sec8_2z) - vector `reverse` example 
+   * [Part2_Sec6_2_2_printf](Part2_Sec6_2_2_printf) - typesafe printf
+   * [Part2_Sec6_3_datastore](Part2_Sec6_3_datastore) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr).  `singletons` version is very similar [/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs).
+   * [Part2_Sec8_1_eqproof](Part2_Sec8_1_eqproof) - simple equality proofs
+   * [Part2_Sec8_2_5_vappd](Part2_Sec8_2_5_vappd) - `+` Nat plus theorems and vector append with reversed signature
+   * [Part2_Sec8_2z_reverse](Part2_Sec8_2z_reverse) - vector `reverse` example 
    
     `singletons` are used (more and more) from here on
 
-   * [idrVsHs_Part2_Sec8_3](idrVsHs_Part2_Sec8_3) - Dec/DecEq using `Nat` and `MyPair`, `exactLength` example
-   * [idrVsHs_Part2_Sec9_1](idrVsHs_Part2_Sec9_1) - type safe `elem` functions
-   * [idrVsHs_Part2_Sec9_2](idrVsHs_Part2_Sec9_2) - hangman game 
-   * [idrVsHs_Part2_Sez10_1](idrVsHs_Part2_Sez10_1) - `ListLast`, `SplitList`, `TakeN` views, `reverse`, `mergeSort`, `groupByN`, and `halves` examples. This note also uses ``-XViewPatterns`
+   * [Part2_Sec8_3_deceq](Part2_Sec8_3_deceq) - Dec/DecEq using `Nat` and `MyPair`, `exactLength` example
+   * [Part2_Sec9_1_elem](Part2_Sec9_1_elem) - type safe `elem` functions
+   * [Part2_Sec9_2_hangman](Part2_Sec9_2_hangman) - hangman game 
+   * [Part2_Sez10_1_views](Part2_Sez10_1_views) - `ListLast`, `SplitList`, `TakeN` views, `reverse`, `mergeSort`, `groupByN`, and `halves` examples. This note also uses ``-XViewPatterns`
     which is similar to Idris' `with`. I am not using it elsewhere because it does not play well with `-fwarn-incomplete-patterns`.
-   * [idrVsHs_Part2_Sez10_2a](idrVsHs_Part2_Sez10_2a) - `reverse` using `SnocList` GADT - seems impossible to match linear cost of Idris code!
+   * [Part2_Sez10_2a_snoc](Part2_Sez10_2a_snoc) - `reverse` using `SnocList` GADT - seems impossible to match linear cost of Idris code!
        - [Part2.Sez10_2aVect.hs](../blob/master/src/Part2/Sez10_2aVect.hs) implements `reverse` `Vect n a` with `SnocVect` mimicking the type level code for list. I had to use `:~~:` instead of `:~:` as type equality.  This is not a linear cost algorithm.
        - [Part2.Sez10_2aVect2.hs](../blob/master/src/Part2/Sez10_2aVect2.hs) implements a more straightforward `SnocVect` and `reverse` and has linear cost. No `SVect`, `VAppend` type families, etc are used. 
-   * [idrVsHs_Part2_Sez10_2b](idrVsHs_Part2_Sez10_2b) - `isSuffix` using `SnocList` GADT 
+   * [Part2_Sez10_2b](Part2_Sez10_2b) - `isSuffix` using `SnocList` GADT 
+       - [Sez10_2e.idr](../blob/master/src/Part2/Sez10_2e.idr) (Exercises from 10.2) use advanced views
+         and have linear cost. I can only see slower Haskell representations of these.
 
-    [Sez10_2e.idr](../blob/master/src/Part2/Sez10_2e.idr) (Exercises from 10.2) use advanced views
-    and have linear cost. I can only see slower Haskell representations of these.
-
-   * [idrVsHs_Part2_Sez10_3](idrVsHs_Part2_Sez10_3) - poor attempt to mimic `ShapeView` API  
+   * [Part2_Sez10_3_hiding](Part2_Sez10_3_hiding) - attempt to mimic `ShapeView` API  
 
 __Part 3__
 
@@ -76,7 +75,7 @@ __Play__
 
 Set of notes and not book related experiments.
 
-* [idrVsHs_Play_FunctorLaws](idrVsHs_Play_FunctorLaws) - Functor Laws. Proofs for Maybe and List in Idris and Haskell
+* [Play_FunctorLaws](Play_FunctorLaws) - Functor Laws. Proofs for Maybe and List in Idris and Haskell
 
 Idris goodness 
 --------------
@@ -90,9 +89,9 @@ Idris goodness
  * dependent pairs
      - [Sec5_3_3.idr](../blob/master/src/Part2/Sec5_3_3.idr)
  * pattern match informed by views
-     - [idrVsHs_Part2_Sez10_1](idrVsHs_Part2_Sez10_1) and other in Sec10
+     - [Part2_Sez10_1](Part2_Sez10_1) and other in Sec10
  * views result in faster performance
-     - [idrVsHs_Part2_Sez10_2a](idrVsHs_Part2_Sez10_2a)
+     - [Part2_Sez10_2a](Part2_Sez10_2a)
 
 
 Some interesting links

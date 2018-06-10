@@ -1,17 +1,17 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec8_2.idr](../blob/master/src/Part2/Sec8_2.idr)  
->_Source lhs program:_ [/src/Part2/Sec8_2z.lhs](../blob/master/src/Part2/Sec8_2z.lhs)
+>_Source idr program:_  [/src/Part2/Sec8_2z_reverse.idr](../blob/master/src/Part2/Sec8_2z_reverse.idr)  
+>_Source lhs program:_ [/src/Part2/Sec8_2z_reverse.lhs](../blob/master/src/Part2/Sec8_2z_reverse.lhs)
 
 Section 8.2 Vect reverse vs Haskell
 ===================================
-This is best read after [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5).
+This is best read after [Part2_Sec8_2_5_vappd](Part2_Sec8_2_5_vappd).
 This note imports `plusZeroRightNeutral`, `plusSuccRightSucc`, `plusCommutative`, 
-and `myAppend` from [idrVsHs_Part2_Sec8_2_5](idrVsHs_Part2_Sec8_2_5).
+and `myAppend` from [Part2_Sec8_2_5_vappd](Part2_Sec8_2_5_vappd).
 
 Idris code example
 ------------------  
 ```Idris
-module Sec8_2
+module Sec8_2z_reverse
 import Data.Vect
 
 %default total 
@@ -91,12 +91,12 @@ which can be made implicit.
   , DataKinds
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec8_2z where
-import Data.CodedByHand (Vect(..), Nat(..), SNat(..), type (+), FromTL, SNatI, sNat)
+module Part2.Sec8_2z_reverse where
+import Data.CodedByHand (Vect(..), Nat(..), SNat(..), type (+), SNatI, sNat)
 import Data.Type.Equality ((:~:)(Refl))
-import Part2.Sec8_1 (cong)
-import Part2.Sec8_2_5 (plusZeroRightNeutral, plusSuccRightSucc, plusCommutative, myAppend)
+import Part2.Sec8_2_5_vappd (plusZeroRightNeutral, plusSuccRightSucc, plusCommutative, myAppend)
 
 {- slow reverse -}
 myReverse :: SNat n -> Vect n elem -> Vect n elem

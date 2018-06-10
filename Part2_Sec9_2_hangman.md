@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec9_2.idr](../blob/master/src/Part2/Sec9_2.idr)  
->_Source lhs program:_ [/src/Part2/Sec9_2.lhs](../blob/master/src/Part2/Sec9_2.lhs)
+>_Source idr program:_  [/src/Part2/Sec9_2_hangman.idr](../blob/master/src/Part2/Sec9_2_hangman.idr)  
+>_Source lhs program:_ [/src/Part2/Sec9_2_hangman.lhs](../blob/master/src/Part2/Sec9_2_hangman.lhs)
 
 Section 9.2 Type safe hangman game vs Haskell
 =============================================
@@ -9,9 +9,9 @@ Idris code example
 ------------------  
 ```Idris
 
-module Part2.Sec9_2
+module Part2.Sec9_2_hangman
 import Data.Vect
-import Part2.Sec9_1
+import Part2.Sec9_1_elem
 
 %default total 
 
@@ -101,14 +101,14 @@ Compared to Haskell
    , ScopedTypeVariables -- singletons need it
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec9_2 where
+module Part2.Sec9_2_hangman where
 import Data.SingBased -- TODO spell out what is imported (uses Vect, Nat, List)
-import Part2.Sec8_3 (DecEqSing(..), Dec(..))
-import Part2.Sec9_1 (isElemSing, removeElem)
+import Part2.Sec8_3_deceq (DecEqSing(..), Dec(..))
+import Part2.Sec9_1_elem (isElemSing, removeElem)
 import Data.Singletons
 import Data.Singletons.TH
-import Data.Kind (Type)
 import Data.Char (toUpper)
 ```
 
@@ -262,7 +262,7 @@ sec_9_2
 
 ghci:
 ```
-*Part2.Sec9_2> sec_9_2
+*Part2.Sec9_2_hangman> sec_9_2
 Guess:T
 Right!
 Guess:a

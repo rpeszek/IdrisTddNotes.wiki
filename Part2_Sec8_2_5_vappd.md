@@ -1,6 +1,6 @@
 >Markdown generated from:  
->_Source idr program:_  [/src/Part2/Sec8_2_5.idr](../blob/master/src/Part2/Sec8_2_5.idr)  
->_Source lhs program:_ [/src/Part2/Sec8_2_5.lhs](../blob/master/src/Part2/Sec8_2_5.lhs)
+>_Source idr program:_  [/src/Part2/Sec8_2_5_vappd.idr](../blob/master/src/Part2/Sec8_2_5_vappd.idr)  
+>_Source lhs program:_ [/src/Part2/Sec8_2_5_vappd.lhs](../blob/master/src/Part2/Sec8_2_5_vappd.lhs)
 
 Section 8.2.5 Nat `+` theorems in Vect append vs Haskell
 ========================================================
@@ -13,7 +13,7 @@ Idris code example
 ------------------  
 ```Idris
 {- vector append in reverse order -}
-module Sec8_2_5
+module Sec8_2_5_vappd
 import Data.Vect
 
 %default total 
@@ -45,12 +45,13 @@ Compared to Haskell
   , RankNTypes
 #-}
 {-# OPTIONS_GHC -fwarn-incomplete-patterns #-}
+{-# OPTIONS_GHC -fwarn-unused-imports #-}
 
-module Part2.Sec8_2_5 where
+module Part2.Sec8_2_5_vappd where
 import Data.CodedByHand (Vect(..), Nat(..), SNat(..), type (+), SNatI, sNat, SomeVect(..))
 import qualified Data.CodedByHand as V
 import Data.Type.Equality ((:~:)(Refl), sym)
-import Part2.Sec8_1 (cong)
+import Part2.Sec8_1_eqproof (cong)
 
 {- convenience function that allows to use weaker typed lists to test the work -}
 testAppend :: [a] -> [a] -> (forall n m. Vect n a -> Vect m a -> Vect (m + n) a) -> SomeVect a
@@ -119,7 +120,7 @@ plusSuccRightSucc SZ right        = Refl
 plusSuccRightSucc (SS left) right = cong $ plusSuccRightSucc left right 
 ```
 
-Side-note that `cong` is not needed:
+Side-note I find `cong` intuitive but is not needed:
 
 ```Haskell
 plusZeroRightNeutral' :: SNat mx -> 'Z + mx :~: mx + 'Z
@@ -152,22 +153,22 @@ test4'' = myAppend4'' ("1" ::: "2" ::: VNil) ("3" ::: VNil)
 
 ghci:
 ```
-*Part2.Sec8_2_5> test2
+*Part2.Sec8_2_5_vappd> test2
 "1" ::: ("2" ::: ("3" ::: VNil))
-*Part2.Sec8_2_5> test4
+*Part2.Sec8_2_5_vappd> test4
 "1" ::: ("2" ::: ("3" ::: VNil))
-*Part2.Sec8_2_5> test4'
+*Part2.Sec8_2_5_vappd> test4'
 "1" ::: ("2" ::: ("3" ::: VNil))
-*Part2.Sec8_2_5> test4''
+*Part2.Sec8_2_5_vappd> test4''
 "1" ::: ("2" ::: ("3" ::: VNil))
 ```
 Here is the runtime test that converts regular list and treat it as a vector:
 
 ghci:
 ```
-*Part2.Sec8_2_5> testAppend [1,2] [6] myAppend4''
+*Part2.Sec8_2_5_vappd> testAppend [1,2] [6] myAppend4''
 SomeVect (1 ::: (2 ::: (6 ::: VNil)))
-*Part2.Sec8_2_5> testAppend [1,2] [6] myAppend3''
+*Part2.Sec8_2_5_vappd> testAppend [1,2] [6] myAppend3''
 SomeVect (1 ::: (2 ::: (6 ::: VNil)))
 ```
 As could be expected the programmable `:~:` works great!  
