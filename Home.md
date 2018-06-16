@@ -64,12 +64,12 @@ __Part 2__
 __Part 3__
 
    * [Sec14a_DoorJam](../blob/master/src/Part3/Sec14a_DoorJam.idr) - I have skipped converting 'Door' state machine example to Haskell.
-   * [drVsHs_Part3_Sec14b_ATM](drVsHs_Part3_Sec14b_ATM) - ATM protocol converted to Haskell. This program implements 
+   * [Part3_Sec14b_ATM](Part3_Sec14b_ATM) - ATM protocol converted to Haskell. This program implements 
      the very interesting and powerful monad-like DSL with safe state transitions. Unfortunately,
      I had to use `unsafeCoerce` converting the `>>=` to IO. 
-   * [drVsHs_Part3_Sec15a_ProcessLib](drVsHs_Part3_Sec15a_ProcessLib) - Dependently typed concurrent protocol library. 
+   * [Part3_Sec15a_ProcessLib](Part3_Sec15a_ProcessLib) - Dependently typed concurrent protocol library. 
         - Concurrent programming is very error prone. I suffered quite a bit implementing version of Idris primitives [here](https://github.com/rpeszek/IdrisTddNotes/blob/master/src/Control/Concurrent/Primitives.hs)   
-   * [drVsHs_Part3_Sec15b_ProcessList](drVsHs_Part3_Sec15b_ProcessList) - Example using the above library  
+   * [Part3_Sec15b_ProcessList](Part3_Sec15b_ProcessList) - Example using the above library  
 
 __Play__  
 
