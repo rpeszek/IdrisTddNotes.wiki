@@ -54,7 +54,7 @@ __Part 2__
     which is similar to Idris' `with`. I am not using it elsewhere because it does not play well with `-fwarn-incomplete-patterns`.
    * [Part2_Sez10_2a_snoc](Part2_Sez10_2a_snoc) - `reverse` using `SnocList` GADT - seems impossible to match linear cost of Idris code!
        - [Part2.Sez10_2aVect.hs](../blob/master/src/Part2/Sez10_2aVect.hs) implements `reverse` `Vect n a` with `SnocVect` mimicking the type level code for list. I had to use `:~~:` instead of `:~:` as type equality.  This is not a linear cost algorithm.
-       - [Part2.Sez10_2aVect2.hs](../blob/master/src/Part2/Sez10_2aVect2.hs) implements a more straightforward `SnocVect`. No `SVect`, `VAppend` type families, etc are used. 
+       - [Part2.Sez10_2aVect2.hs](../blob/master/src/Part2/Sez10_2aVect2.hs) implements a more straightforward `SnocVect`. No `SVect`, `VAppend` type families, etc are used.  This version would had linear cost if proofs had zero cost. 
    * [Part2_Sez10_2b](Part2_Sez10_2b) - `isSuffix` using `SnocList` GADT 
        - [Sez10_2e.idr](../blob/master/src/Part2/Sez10_2e.idr) (Exercises from 10.2) use advanced views
          and have linear cost. I can only see slower Haskell representations of these.
