@@ -21,12 +21,14 @@ Idris is playing on its own turf so to speak.
 The other reasons for the unfairness is _a risky assumption_ that I know how to 'haskell' :),
 or that I know enough of it to make the comparison meaningful.
 
+_I also started working on Scala  [IdrisTddScalaNotes](https://github.com/rpeszek/IdrisTddScalaNotes) version of this comparison._ 
 
 TOC
 ---
 __Part 1__
 
-   * [Part1_Sec1_4_5](Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example
+   * [Part1_Sec1_4_5](Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example. There
+    are also work-in-progress  [Sec1_4_5_StringOrIntAsGADT.scala](https://github.com/rpeszek/IdrisTddScalaNotes/blob/master/src/main/scala/part1/Sec1_4_5_StringOrIntAsGADT.scala) notes on the subject. 
    * [Part1_Sec2_2_2_the](Part1_Sec2_2_2_the) - `the` function vs Haskell vs Groovy
 
 __Part 2__
