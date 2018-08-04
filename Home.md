@@ -8,9 +8,6 @@ All Haskell programmers want to program in Idris._
 Notes from reading [Type Driven Development with Idris](https://www.manning.com/books/type-driven-development-with-idris).   
 This Wiki contains test and example programs compiled to markdown.  
 
-
-__WORK IN PROGRESS__
-
 These notes compare Idris code in the book against Haskell.
 My goal is to write Haskell code very closely mimicking Idris to see the value added
 by dependent types.
@@ -21,7 +18,8 @@ Idris is playing on its own turf so to speak.
 The other reasons for the unfairness is _a risky assumption_ that I know how to 'haskell' :),
 or that I know enough of it to make the comparison meaningful.
 
-_I also started working on Scala  [IdrisTddScalaNotes](https://github.com/rpeszek/IdrisTddScalaNotes) version of this comparison._ 
+_This work is mostly done, some cleanup work is still in progress_  
+_I also started working on Scala  [IdrisTddScalaNotes](https://github.com/rpeszek/IdrisTddScalaNotes) version of these notes._ 
 
 TOC
 ---
