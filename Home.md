@@ -19,15 +19,16 @@ The other reasons for the unfairness is _a risky assumption_ that I know how to 
 or that I know enough of it to make the comparison meaningful.
 
 _This work is mostly done, some cleanup work is still in progress_  
-_I also started working on Scala  [IdrisTddScalaNotes](https://github.com/rpeszek/IdrisTddScalaNotes) version of these notes._ 
+_I also started working on Scala  [IdrisTddScalaNotes](https://github.com/rpeszek/IdrisTddScalaNotes) version of these notes in a separate project.  This page links to equivalent code in
+in that project._
 
 TOC
 ---
 __Part 1__
 
-   * [Part1_Sec1_4_5](Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example. There
-    are also work-in-progress  [Sec1_4_5_StringOrIntAsGADT.scala](https://github.com/rpeszek/IdrisTddScalaNotes/blob/master/src/main/scala/part1/Sec1_4_5_StringOrIntAsGADT.scala) notes on the subject. 
-   * [Part1_Sec2_2_2_the](Part1_Sec2_2_2_the) - `the` function vs Haskell vs Groovy
+   * [Part1_Sec1_4_5](Part1_Sec1_4_5) - `StringOrInt : Bool -> Type` example.  See also work-in-progress [Sec1_4_5_StringOrIntAsGADT.scala](https://github.com/rpeszek/IdrisTddScalaNotes/blob/master/src/main/scala/part1/Sec1_4_5_StringOrIntAsGADT.scala). 
+   * [Part1_Sec2_2_2_the](Part1_Sec2_2_2_the) - `the` function vs Haskell vs Java/Groovy and Scala. 
+     See also work-in-progress [Sec2_2_2_the.scala](https://github.com/rpeszek/IdrisTddScalaNotes/blob/master/src/main/scala/part1/Sec2_2_2_the.scala)
 
 __Part 2__
 
