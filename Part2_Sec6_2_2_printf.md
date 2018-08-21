@@ -24,8 +24,8 @@ data Format = Number Format
              | Lit String Format
              | End
 
-{-  Nice recursive mapping that ends up resolving to a long function ending in String
-   implementable with TypeFamilies and DataKinds lift of Format in Haskell. -}
+{-  Nice recursive definition that ends up resolving to a long function returning String.
+   This ends up being implementable with TypeFamilies and DataKinds (for Format) in Haskell. -}
 PrintfType : Format -> Type
 PrintfType (Number fmt) = (i : Int) -> PrintfType fmt
 PrintfType (Str fmt) = (str : String) -> PrintfType fmt
@@ -56,7 +56,7 @@ printf fmt = printfFmt _ ""
 ```
 
 
-Here it the level to which Idris generates some of this code:
+Here is the level to which Idris can generate some of this code:
 ```Idris
 printfFmt1 : (fmt : Format) -> (acc : String) -> PrintfType fmt
 printfFmt1 (Number x) acc = \i => ?printfFmt1_rhs_6
@@ -126,7 +126,7 @@ testFmt :: Int -> String -> String
 ```
 
 ```Haskell
-{- PrintfType is polymorphic on RHS, this GADT is polymorphic on LHS.
+{- PrintfType is 'polymorphic' (in Format kind) on RHS, this GADT is 'polymorphic' on LHS.
    SFormat allows me to construct type safe printf expressions. 
    GADT converts Format kind to Type -}
 data SFormat (fmt :: Format) where

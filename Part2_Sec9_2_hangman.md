@@ -112,8 +112,8 @@ import Data.Singletons.TH
 import Data.Char (toUpper)
 ```
 
-I am trying to avoid type literals and avoid use of type level strings and fighting
-with (or learning) type level list `singletons` syntax.  Type level list (from `Data.SingBased.List`) is used to 
+I am trying to avoid type literals and avoid using type level strings and fighting
+with (or learning much about) type level list `singletons` syntax.  Type level list (from `Data.SingBased.List`) is used to 
 mimic `ValidInput` definition from Idris.   
 This is a 'by hand', poor man's version of type level chars: 
 
@@ -152,8 +152,9 @@ stringToAChars (c : xs) = do
             Right (LCons ac axs)
 ```
 
-Idris dependent typing makes things simpler and the rest of the code is quite 
-similar to Idris!
+Idris dependent typing made things simpler.
+
+The rest of the code is quite similar to Idris!
 
 ```Haskell
 data WordState  (guesses_remaining :: Nat) (letters :: Nat) where
@@ -207,7 +208,7 @@ isValidInput (SLCons _ (SLCons _ _)) = No invalidTwo
 ```
 
 My 'by hand' characters are not fully supported and I keep the error for not converted stuff.
-This also allows for an easy exit from the game (just type unsupported char).
+This also allows for an easy exit from the game (just type any unsupported char).
 
 ```Haskell
 readGuess :: IO SomeValidInput
@@ -247,7 +248,7 @@ game' st = case st of
         MkWordState (SS guesses) (SS letters) _ _ -> game guesses letters st
 ```
 
-The type safe list (`['T', 'E', 'S']` in Idris) is ugly but I made it!
+The type safe list (that corresponds to `['T', 'E', 'S']` in Idris) is ugly but I made it!
 
 ```Haskell
 sec_9_2 :: IO()
