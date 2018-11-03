@@ -77,6 +77,7 @@ __Play__
 Set of notes and not book related experiments.
 
 * [Play_FunctorLaws](Play_FunctorLaws) - Functor Laws. Proofs for Maybe and List in Idris and Haskell
+* [Play_RankN](Play_RankN) - `rank n` types in Idris and Haskell 
 
 Idris goodness 
 --------------
