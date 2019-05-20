@@ -39,6 +39,7 @@ __Part 2__
    * [Part2_Sec6_2_1_adder](Part2_Sec6_2_1_adder) - multi-parameter adder example
 
     I used `GHC.TypeLits` at the beginning but decided to abandon them from here on
+    (see [WorkingWithTypeLits.hs in my LC2019 presentation](https://github.com/rpeszek/present-proofs-lc19/blob/master/src/Present/WorkingWithTypeLits.hs))
     
    * [Part2_Sec6_2_2_printf](Part2_Sec6_2_2_printf) - typesafe printf
    * [Part2_Sec6_3_datastore](Part2_Sec6_3_datastore) - data store with changing schema example, monadic parsers [/src/Util/MiniParser.idr](../blob/master/src/Util/MiniParser.idr).  `singletons` version is very similar [/src/Part2/Sec6_3sing.hs](../blob/master/src/Part2/Sec6_3sing.hs).
